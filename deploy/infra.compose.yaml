@@ -17,7 +17,7 @@ services:
   # S3-compatible object storage. Browsers upload to it directly through
   # presigned URLs, so its port must be reachable from the host.
   s3:
-    image: chrislusf/seaweedfs:4.53
+    image: chrislusf/seaweedfs:4.54
     command: server -ip.bind=0.0.0.0 -dir=/data -filer -s3 -s3.config=/etc/seaweedfs/s3.json
     ports: ["8333:8333"]
     volumes:
@@ -29,7 +29,7 @@ services:
       retries: 60
 
   nats:
-    image: nats:2.12-alpine
+    image: nats:2.15-alpine
     command: ["-js", "-sd", "/data", "-m", "8222"]
     ports: ["4222:4222"]
     volumes: [nats:/data]
