@@ -2,7 +2,7 @@
 #   --build-arg CMD=./modules/<id>/service/cmd/<name> [--build-arg KNOWCEL_VERSION=<x.y.z>]
 # The build stage runs on the build machine and cross-compiles for the target
 # platform (multi-arch release builds, docs/operations/images.md).
-FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS build
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
