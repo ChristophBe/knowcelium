@@ -6,8 +6,8 @@ requires-python = ">=3.13"
 
 [dependency-groups]
 dev = [
-    "datamodel-code-generator==0.96.0", # generates connector-api/python from the OpenAPI contract
-    "grpcio-tools==1.85.1", # pins generated Python code (tools/protoc-gen-kbpy)
+    "datamodel-code-generator==0.100.0", # generates connector-api/python from the OpenAPI contract
+    "grpcio-tools==1.85.3", # pins generated Python code (tools/protoc-gen-kbpy)
     "import-linter>=2.1",
     "pyright>=1.1.400",
     "pytest>=9.0",
