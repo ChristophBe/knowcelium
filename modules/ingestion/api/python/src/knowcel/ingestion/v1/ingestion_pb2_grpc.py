@@ -86,6 +86,71 @@ class IngestionServiceStub:
                 request_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.SearchConnectorsRequest.SerializeToString,
                 response_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.SearchConnectorsResponse.FromString,
                 _registered_method=True)
+        self.CreateRegistrationToken = channel.unary_unary(
+                '/knowcel.ingestion.v1.IngestionService/CreateRegistrationToken',
+                request_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.CreateRegistrationTokenRequest.SerializeToString,
+                response_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.CreateRegistrationTokenResponse.FromString,
+                _registered_method=True)
+        self.RevokeRegistrationToken = channel.unary_unary(
+                '/knowcel.ingestion.v1.IngestionService/RevokeRegistrationToken',
+                request_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RevokeRegistrationTokenRequest.SerializeToString,
+                response_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RevokeRegistrationTokenResponse.FromString,
+                _registered_method=True)
+        self.ListConnectorServices = channel.unary_unary(
+                '/knowcel.ingestion.v1.IngestionService/ListConnectorServices',
+                request_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListConnectorServicesRequest.SerializeToString,
+                response_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListConnectorServicesResponse.FromString,
+                _registered_method=True)
+        self.ApproveConnectorService = channel.unary_unary(
+                '/knowcel.ingestion.v1.IngestionService/ApproveConnectorService',
+                request_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ApproveConnectorServiceRequest.SerializeToString,
+                response_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ApproveConnectorServiceResponse.FromString,
+                _registered_method=True)
+        self.RejectConnectorService = channel.unary_unary(
+                '/knowcel.ingestion.v1.IngestionService/RejectConnectorService',
+                request_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RejectConnectorServiceRequest.SerializeToString,
+                response_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RejectConnectorServiceResponse.FromString,
+                _registered_method=True)
+        self.RemoveConnectorService = channel.unary_unary(
+                '/knowcel.ingestion.v1.IngestionService/RemoveConnectorService',
+                request_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RemoveConnectorServiceRequest.SerializeToString,
+                response_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RemoveConnectorServiceResponse.FromString,
+                _registered_method=True)
+        self.AddConnectorService = channel.unary_unary(
+                '/knowcel.ingestion.v1.IngestionService/AddConnectorService',
+                request_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.AddConnectorServiceRequest.SerializeToString,
+                response_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.AddConnectorServiceResponse.FromString,
+                _registered_method=True)
+        self.ListConnectorInstances = channel.unary_unary(
+                '/knowcel.ingestion.v1.IngestionService/ListConnectorInstances',
+                request_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListConnectorInstancesRequest.SerializeToString,
+                response_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListConnectorInstancesResponse.FromString,
+                _registered_method=True)
+        self.CreateConnectorInstance = channel.unary_unary(
+                '/knowcel.ingestion.v1.IngestionService/CreateConnectorInstance',
+                request_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.CreateConnectorInstanceRequest.SerializeToString,
+                response_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.CreateConnectorInstanceResponse.FromString,
+                _registered_method=True)
+        self.UpdateConnectorInstance = channel.unary_unary(
+                '/knowcel.ingestion.v1.IngestionService/UpdateConnectorInstance',
+                request_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.UpdateConnectorInstanceRequest.SerializeToString,
+                response_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.UpdateConnectorInstanceResponse.FromString,
+                _registered_method=True)
+        self.DeleteConnectorInstance = channel.unary_unary(
+                '/knowcel.ingestion.v1.IngestionService/DeleteConnectorInstance',
+                request_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.DeleteConnectorInstanceRequest.SerializeToString,
+                response_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.DeleteConnectorInstanceResponse.FromString,
+                _registered_method=True)
+        self.TestConnectorInstance = channel.unary_unary(
+                '/knowcel.ingestion.v1.IngestionService/TestConnectorInstance',
+                request_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.TestConnectorInstanceRequest.SerializeToString,
+                response_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.TestConnectorInstanceResponse.FromString,
+                _registered_method=True)
+        self.ListManagedConnectors = channel.unary_unary(
+                '/knowcel.ingestion.v1.IngestionService/ListManagedConnectors',
+                request_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListManagedConnectorsRequest.SerializeToString,
+                response_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListManagedConnectorsResponse.FromString,
+                _registered_method=True)
 
 
 class IngestionServiceServicer:
@@ -187,6 +252,116 @@ class IngestionServiceServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def CreateRegistrationToken(self, request, context):
+        """CreateRegistrationToken issues a single-use token a connector service
+        presents to POST /v1/register (docs/operations/connectors.md). The token
+        is returned once and stored hashed. Platform admins only, as are the
+        other registry RPCs below.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def RevokeRegistrationToken(self, request, context):
+        """RevokeRegistrationToken makes an unused token unusable (NOT_FOUND when
+        none has the id).
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ListConnectorServices(self, request, context):
+        """ListConnectorServices returns the registered and added connector services,
+        pending ones first.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ApproveConnectorService(self, request, context):
+        """ApproveConnectorService accepts a pending service. It then gets a secret
+        for Knowcelium's calls, which it receives with its next heartbeat. A
+        service whose address is http needs allow_http; link-local and metadata
+        addresses are always refused.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def RejectConnectorService(self, request, context):
+        """RejectConnectorService refuses a pending service; it can register again
+        with a new token after it was removed.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def RemoveConnectorService(self, request, context):
+        """RemoveConnectorService forgets a service and deletes its instances.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def AddConnectorService(self, request, context):
+        """AddConnectorService adds a service by its URL: Knowcelium fetches its
+        /v1/info (with the secret, when given) and the service is approved at once.
+        INVALID_ARGUMENT with a field violation when the URL is refused or the
+        service does not answer as a connector service.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ListConnectorInstances(self, request, context):
+        """ListConnectorInstances returns the configured instances, without secrets.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def CreateConnectorInstance(self, request, context):
+        """CreateConnectorInstance configures an instance of an approved service.
+        The settings are validated against the service's settings schema (a
+        violation per setting); properties the schema marks writeOnly are stored
+        encrypted and never returned.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def UpdateConnectorInstance(self, request, context):
+        """UpdateConnectorInstance changes an instance. Settings replace the stored
+        ones; a secret left out keeps its stored value.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def DeleteConnectorInstance(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def TestConnectorInstance(self, request, context):
+        """TestConnectorInstance asks the service to validate settings, without
+        storing anything. A failed test is a normal answer (ok = false) whose
+        problems name what to fix.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ListManagedConnectors(self, request, context):
+        """ListManagedConnectors returns the approved services' instances with their
+        decrypted secrets and the service secret, for the connector runtime
+        (the ingestion worker). Not routed to browsers.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_IngestionServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -239,6 +414,71 @@ def add_IngestionServiceServicer_to_server(servicer, server):
                     servicer.SearchConnectors,
                     request_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.SearchConnectorsRequest.FromString,
                     response_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.SearchConnectorsResponse.SerializeToString,
+            ),
+            'CreateRegistrationToken': grpc.unary_unary_rpc_method_handler(
+                    servicer.CreateRegistrationToken,
+                    request_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.CreateRegistrationTokenRequest.FromString,
+                    response_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.CreateRegistrationTokenResponse.SerializeToString,
+            ),
+            'RevokeRegistrationToken': grpc.unary_unary_rpc_method_handler(
+                    servicer.RevokeRegistrationToken,
+                    request_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RevokeRegistrationTokenRequest.FromString,
+                    response_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RevokeRegistrationTokenResponse.SerializeToString,
+            ),
+            'ListConnectorServices': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListConnectorServices,
+                    request_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListConnectorServicesRequest.FromString,
+                    response_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListConnectorServicesResponse.SerializeToString,
+            ),
+            'ApproveConnectorService': grpc.unary_unary_rpc_method_handler(
+                    servicer.ApproveConnectorService,
+                    request_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ApproveConnectorServiceRequest.FromString,
+                    response_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ApproveConnectorServiceResponse.SerializeToString,
+            ),
+            'RejectConnectorService': grpc.unary_unary_rpc_method_handler(
+                    servicer.RejectConnectorService,
+                    request_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RejectConnectorServiceRequest.FromString,
+                    response_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RejectConnectorServiceResponse.SerializeToString,
+            ),
+            'RemoveConnectorService': grpc.unary_unary_rpc_method_handler(
+                    servicer.RemoveConnectorService,
+                    request_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RemoveConnectorServiceRequest.FromString,
+                    response_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RemoveConnectorServiceResponse.SerializeToString,
+            ),
+            'AddConnectorService': grpc.unary_unary_rpc_method_handler(
+                    servicer.AddConnectorService,
+                    request_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.AddConnectorServiceRequest.FromString,
+                    response_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.AddConnectorServiceResponse.SerializeToString,
+            ),
+            'ListConnectorInstances': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListConnectorInstances,
+                    request_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListConnectorInstancesRequest.FromString,
+                    response_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListConnectorInstancesResponse.SerializeToString,
+            ),
+            'CreateConnectorInstance': grpc.unary_unary_rpc_method_handler(
+                    servicer.CreateConnectorInstance,
+                    request_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.CreateConnectorInstanceRequest.FromString,
+                    response_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.CreateConnectorInstanceResponse.SerializeToString,
+            ),
+            'UpdateConnectorInstance': grpc.unary_unary_rpc_method_handler(
+                    servicer.UpdateConnectorInstance,
+                    request_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.UpdateConnectorInstanceRequest.FromString,
+                    response_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.UpdateConnectorInstanceResponse.SerializeToString,
+            ),
+            'DeleteConnectorInstance': grpc.unary_unary_rpc_method_handler(
+                    servicer.DeleteConnectorInstance,
+                    request_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.DeleteConnectorInstanceRequest.FromString,
+                    response_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.DeleteConnectorInstanceResponse.SerializeToString,
+            ),
+            'TestConnectorInstance': grpc.unary_unary_rpc_method_handler(
+                    servicer.TestConnectorInstance,
+                    request_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.TestConnectorInstanceRequest.FromString,
+                    response_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.TestConnectorInstanceResponse.SerializeToString,
+            ),
+            'ListManagedConnectors': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListManagedConnectors,
+                    request_deserializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListManagedConnectorsRequest.FromString,
+                    response_serializer=knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListManagedConnectorsResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -513,6 +753,357 @@ class IngestionService:
             '/knowcel.ingestion.v1.IngestionService/SearchConnectors',
             knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.SearchConnectorsRequest.SerializeToString,
             knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.SearchConnectorsResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def CreateRegistrationToken(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/knowcel.ingestion.v1.IngestionService/CreateRegistrationToken',
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.CreateRegistrationTokenRequest.SerializeToString,
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.CreateRegistrationTokenResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def RevokeRegistrationToken(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/knowcel.ingestion.v1.IngestionService/RevokeRegistrationToken',
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RevokeRegistrationTokenRequest.SerializeToString,
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RevokeRegistrationTokenResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ListConnectorServices(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/knowcel.ingestion.v1.IngestionService/ListConnectorServices',
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListConnectorServicesRequest.SerializeToString,
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListConnectorServicesResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ApproveConnectorService(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/knowcel.ingestion.v1.IngestionService/ApproveConnectorService',
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ApproveConnectorServiceRequest.SerializeToString,
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ApproveConnectorServiceResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def RejectConnectorService(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/knowcel.ingestion.v1.IngestionService/RejectConnectorService',
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RejectConnectorServiceRequest.SerializeToString,
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RejectConnectorServiceResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def RemoveConnectorService(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/knowcel.ingestion.v1.IngestionService/RemoveConnectorService',
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RemoveConnectorServiceRequest.SerializeToString,
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.RemoveConnectorServiceResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def AddConnectorService(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/knowcel.ingestion.v1.IngestionService/AddConnectorService',
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.AddConnectorServiceRequest.SerializeToString,
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.AddConnectorServiceResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ListConnectorInstances(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/knowcel.ingestion.v1.IngestionService/ListConnectorInstances',
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListConnectorInstancesRequest.SerializeToString,
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListConnectorInstancesResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def CreateConnectorInstance(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/knowcel.ingestion.v1.IngestionService/CreateConnectorInstance',
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.CreateConnectorInstanceRequest.SerializeToString,
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.CreateConnectorInstanceResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def UpdateConnectorInstance(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/knowcel.ingestion.v1.IngestionService/UpdateConnectorInstance',
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.UpdateConnectorInstanceRequest.SerializeToString,
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.UpdateConnectorInstanceResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def DeleteConnectorInstance(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/knowcel.ingestion.v1.IngestionService/DeleteConnectorInstance',
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.DeleteConnectorInstanceRequest.SerializeToString,
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.DeleteConnectorInstanceResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def TestConnectorInstance(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/knowcel.ingestion.v1.IngestionService/TestConnectorInstance',
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.TestConnectorInstanceRequest.SerializeToString,
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.TestConnectorInstanceResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ListManagedConnectors(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/knowcel.ingestion.v1.IngestionService/ListManagedConnectors',
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListManagedConnectorsRequest.SerializeToString,
+            knowcel_dot_ingestion_dot_v1_dot_ingestion__pb2.ListManagedConnectorsResponse.FromString,
             options,
             channel_credentials,
             insecure,

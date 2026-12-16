@@ -9,6 +9,43 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type IngestionConnectorInstance struct {
+	ID              uuid.UUID
+	ServiceID       uuid.UUID
+	Name            string
+	OwnerID         string
+	Public          bool
+	TeamIds         []uuid.UUID
+	Sync            bool
+	LiveSearch      bool
+	IntervalSeconds int32
+	Settings        []byte
+	SecretsEnc      []byte
+	SecretKeys      []string
+	CreatedAt       pgtype.Timestamptz
+	UpdatedAt       pgtype.Timestamptz
+}
+
+type IngestionConnectorService struct {
+	ID             uuid.UUID
+	Url            string
+	Title          string
+	Kind           string
+	Description    string
+	Version        string
+	Capabilities   []string
+	Complete       bool
+	SettingsSchema []byte
+	Status         string
+	Registered     bool
+	AllowHttp      bool
+	SecretEnc      []byte
+	TokenHash      []byte
+	CreatedBy      string
+	CreatedAt      pgtype.Timestamptz
+	LastSeenAt     pgtype.Timestamptz
+}
+
 type IngestionConnectorStatus struct {
 	Name            string
 	Kind            string
@@ -38,4 +75,15 @@ type IngestionJob struct {
 	Stage       int16
 	OwnerID     string
 	TeamIds     []uuid.UUID
+}
+
+type IngestionRegistrationToken struct {
+	ID        uuid.UUID
+	Label     string
+	TokenHash []byte
+	CreatedBy string
+	CreatedAt pgtype.Timestamptz
+	ExpiresAt pgtype.Timestamptz
+	RevokedAt pgtype.Timestamptz
+	UsedAt    pgtype.Timestamptz
 }

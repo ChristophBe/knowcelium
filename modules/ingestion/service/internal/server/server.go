@@ -19,6 +19,7 @@ import (
 	ingestionv1 "github.com/ChristophBe/knowcelium/modules/ingestion/api/go/ingestionv1"
 	"github.com/ChristophBe/knowcelium/modules/ingestion/service/internal/app"
 	"github.com/ChristophBe/knowcelium/modules/ingestion/service/internal/connectors"
+	"github.com/ChristophBe/knowcelium/modules/ingestion/service/internal/registry"
 	commonv1 "github.com/ChristophBe/knowcelium/platform/api/go/commonv1"
 	"github.com/ChristophBe/knowcelium/platform/go/grpcserver"
 	"github.com/ChristophBe/knowcelium/platform/go/postgres"
@@ -38,6 +39,9 @@ type Server struct {
 	ingestionv1.UnimplementedIngestionServiceServer
 	app        *app.Service
 	connectors *connectors.Service
+	// registry holds the connector services and instances; nil until
+	// WithRegistry, then the registry RPCs are served to platform admins.
+	registry *registry.Registry
 	// callers tells who is a platform admin; only the connector RPCs ask, so
 	// the other calls do not depend on iam.
 	callers *grpcserver.Resolver
@@ -61,6 +65,13 @@ func New(service *app.Service, log *slog.Logger) *Server {
 // callers knows. Without it ListConnectors and GetConnector are unimplemented.
 func (s *Server) WithConnectors(c *connectors.Service, callers *grpcserver.Resolver) *Server {
 	s.connectors, s.callers = c, callers
+	return s
+}
+
+// WithRegistry serves the connector registry RPCs to the platform admins
+// callers knows. Without it they are unimplemented.
+func (s *Server) WithRegistry(r *registry.Registry, callers *grpcserver.Resolver) *Server {
+	s.registry, s.callers = r, callers
 	return s
 }
 

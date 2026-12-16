@@ -4,7 +4,7 @@ module.yaml): a Deployment and, when it serves gRPC, a Service. Pods carry
 the prometheus.io/* annotations for annotation-based scraping of /metrics. The
 generated templates/modules/<id>.yaml call it with the manifest's facts:
   name, module, language (go | python), port (0 for workers),
-  metricsPort (Prometheus /metrics, every component), infra (list of postgres | nats | s3), peers (KNOWCEL_<MODULE>_ADDR -> address).
+  metricsPort (Prometheus /metrics, every component), httpPort (plain HTTP, not routed by the gateway; 0 for none), infra (list of postgres | nats | s3), peers (KNOWCEL_<MODULE>_ADDR -> address).
 Settings an operator changes come from .Values.components.<name>.
 
 Services apply their own migrations at startup (goose / Alembic, one version
@@ -58,6 +58,10 @@ spec:
             - name: KNOWCEL_GRPC_PORT
               value: {{ .port | quote }}
             {{- end }}
+            {{- if .httpPort }}
+            - name: KNOWCEL_HTTP_PORT
+              value: {{ .httpPort | quote }}
+            {{- end }}
             - name: KNOWCEL_METRICS_PORT
               value: {{ .metricsPort | quote }}
             {{- range $key, $addr := .peers }}
@@ -82,6 +86,10 @@ spec:
             {{- if .port }}
             - name: grpc
               containerPort: {{ .port }}
+            {{- end }}
+            {{- if .httpPort }}
+            - name: http
+              containerPort: {{ .httpPort }}
             {{- end }}
             - name: metrics
               containerPort: {{ .metricsPort }}
@@ -115,6 +123,11 @@ spec:
       port: {{ .port }}
       targetPort: grpc
       appProtocol: kubernetes.io/h2c
+    {{- if .httpPort }}
+    - name: http
+      port: {{ .httpPort }}
+      targetPort: http
+    {{- end }}
     - name: metrics
       port: {{ .metricsPort }}
       targetPort: metrics

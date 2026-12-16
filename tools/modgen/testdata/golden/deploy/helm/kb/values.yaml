@@ -131,7 +131,7 @@ affinity: {}
 # secretKeyRef for KNOWCEL_ANTHROPIC_API_KEY. Components with infra get their
 # connection settings from the values above, peers their KNOWCEL_<MODULE>_ADDR.
 components:
-  # notes-service (notes module, go, gRPC :9101, metrics :9201; uses postgres, s3)
+  # notes-service (notes module, go, gRPC :9101, http :9301, metrics :9201; uses postgres, s3)
   notes-service:
     enabled: true
     replicas: 1

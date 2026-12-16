@@ -153,6 +153,8 @@ From `Config` in [modules/ingestion/service/cmd/ingestion-service](../modules/in
 | `KNOWCEL_DOCUMENT_ADDR` | `localhost:9001` | The document module (host:port), where uploads are created and their status is set. |
 | `KNOWCEL_IAM_ADDR` | `localhost:9006` | The iam module (host:port), which tells whether a caller is a platform admin, who alone can read the connectors' status, and the teams of a caller, so that a live search asks only the connectors they may read. While it is down, only public connectors are searched. |
 | `KNOWCEL_CONNECTOR_SEARCH_TIMEOUT` | `5s` | Bounds a live connector search; a connector that has not answered by then is reported as unavailable. |
+| `KNOWCEL_HTTP_PORT` | `9202` | Serves the connector registration API (POST /v1/register and /v1/heartbeat) that connector services call; like KNOWCEL_GRPC_PORT it has the port of module.yaml (http_port) as its default. It is not routed through the gateway. |
+| `KNOWCEL_SECRETS_KEY` | empty | Encrypts the secrets of connector services and instances before they are stored: 32 random bytes as base64, for example from `openssl rand -base64 32`. Keep it safe: without it stored secrets cannot be read, and changing it makes them unreadable. While it is empty, the registry stores no secrets, so a service that needs one or an instance with a secret setting is refused. |
 
 ## ingestion-worker
 

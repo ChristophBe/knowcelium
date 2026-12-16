@@ -268,3 +268,17 @@ func TestApplyConnectorDropsMalformedAndReturnsErrors(t *testing.T) {
 		t.Error("a failing store must fail the event so it is redelivered")
 	}
 }
+
+func TestConnectorsChangedNamesIdsOnly(t *testing.T) {
+	sender := &fakeSender{}
+	if err := NewPublisher(sender).ConnectorsChanged(t.Context(), []string{"s1"}, []string{"i1", "i2"}); err != nil {
+		t.Fatal(err)
+	}
+	ev, ok := sender.msg.(*ingestionv1.ConnectorsChanged)
+	if sender.subject != "knowcel.ingestion.connectors_changed" || !ok || sender.id == "" {
+		t.Fatalf("sent %q %q %T", sender.subject, sender.id, sender.msg)
+	}
+	if !slices.Equal(ev.GetServiceIds(), []string{"s1"}) || !slices.Equal(ev.GetInstanceIds(), []string{"i1", "i2"}) || ev.GetTime() == nil {
+		t.Errorf("event = %v", ev)
+	}
+}

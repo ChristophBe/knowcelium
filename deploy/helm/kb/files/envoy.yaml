@@ -137,6 +137,30 @@ static_resources:
                           route: { cluster: ingestion-service, timeout: 0s, max_stream_duration: { grpc_timeout_header_max: 0s } }
                         - match: { path: "/knowcel.ingestion.v1.IngestionService/SearchConnectors" }
                           route: { cluster: ingestion-service, timeout: 0s, max_stream_duration: { grpc_timeout_header_max: 0s } }
+                        - match: { path: "/knowcel.ingestion.v1.IngestionService/CreateRegistrationToken" }
+                          route: { cluster: ingestion-service, timeout: 0s, max_stream_duration: { grpc_timeout_header_max: 0s } }
+                        - match: { path: "/knowcel.ingestion.v1.IngestionService/RevokeRegistrationToken" }
+                          route: { cluster: ingestion-service, timeout: 0s, max_stream_duration: { grpc_timeout_header_max: 0s } }
+                        - match: { path: "/knowcel.ingestion.v1.IngestionService/ListConnectorServices" }
+                          route: { cluster: ingestion-service, timeout: 0s, max_stream_duration: { grpc_timeout_header_max: 0s } }
+                        - match: { path: "/knowcel.ingestion.v1.IngestionService/ApproveConnectorService" }
+                          route: { cluster: ingestion-service, timeout: 0s, max_stream_duration: { grpc_timeout_header_max: 0s } }
+                        - match: { path: "/knowcel.ingestion.v1.IngestionService/RejectConnectorService" }
+                          route: { cluster: ingestion-service, timeout: 0s, max_stream_duration: { grpc_timeout_header_max: 0s } }
+                        - match: { path: "/knowcel.ingestion.v1.IngestionService/RemoveConnectorService" }
+                          route: { cluster: ingestion-service, timeout: 0s, max_stream_duration: { grpc_timeout_header_max: 0s } }
+                        - match: { path: "/knowcel.ingestion.v1.IngestionService/AddConnectorService" }
+                          route: { cluster: ingestion-service, timeout: 0s, max_stream_duration: { grpc_timeout_header_max: 0s } }
+                        - match: { path: "/knowcel.ingestion.v1.IngestionService/ListConnectorInstances" }
+                          route: { cluster: ingestion-service, timeout: 0s, max_stream_duration: { grpc_timeout_header_max: 0s } }
+                        - match: { path: "/knowcel.ingestion.v1.IngestionService/CreateConnectorInstance" }
+                          route: { cluster: ingestion-service, timeout: 0s, max_stream_duration: { grpc_timeout_header_max: 0s } }
+                        - match: { path: "/knowcel.ingestion.v1.IngestionService/UpdateConnectorInstance" }
+                          route: { cluster: ingestion-service, timeout: 0s, max_stream_duration: { grpc_timeout_header_max: 0s } }
+                        - match: { path: "/knowcel.ingestion.v1.IngestionService/DeleteConnectorInstance" }
+                          route: { cluster: ingestion-service, timeout: 0s, max_stream_duration: { grpc_timeout_header_max: 0s } }
+                        - match: { path: "/knowcel.ingestion.v1.IngestionService/TestConnectorInstance" }
+                          route: { cluster: ingestion-service, timeout: 0s, max_stream_duration: { grpc_timeout_header_max: 0s } }
                         - match: { path: "/knowcel.llm.v1.LlmService/ListModels" }
                           route: { cluster: llm-service, timeout: 0s, max_stream_duration: { grpc_timeout_header_max: 0s } }
                         - match: { path: "/knowcel.llm.v1.LlmService/GetProviderStatus" }

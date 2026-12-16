@@ -45,6 +45,35 @@ A connector whose kind implements `search` can also be asked at question time, s
 - **Failures.** Connectors are asked concurrently with a timeout (`KNOWCEL_CONNECTOR_SEARCH_TIMEOUT` of `ingestion-service`, 5 s). One that fails or is too slow is skipped; the answer then says **Some sources were unavailable** and names it, and the other sources still answer. With `ingestion-service` or the worker stopped, chat answers from documents alone. Chat asks with its own `KNOWCEL_CONNECTORS_TIMEOUT` (8 s), `KNOWCEL_CONNECTORS_TOP_K` snippets per connector and ranks them with `KNOWCEL_CONNECTORS_SCORE`; `KNOWCEL_CONNECTORS_ENABLED=false` turns live retrieval off. See [Configuration](../configuration.md).
 - **How it is reached.** Chat calls `IngestionService.SearchConnectors`; the service asks the worker over NATS (request/reply on `knowcel.connectors.search`), see [ADR 0015](../adr/0015-live-retrieval-through-connectors.md). Run at least one `ingestion-worker` for it to work.
 
+## Connector services: registry, tokens and secrets
+
+A connector service speaks the HTTP contract in [`connector-api/openapi.yaml`](../../connector-api/openapi.yaml) ([ADR 0017](../adr/0017-connectors-are-services.md)). Platform admins make one known in two ways; the admin calls are gRPC methods of the ingestion service (`CreateRegistrationToken`, `ListConnectorServices`, `ApproveConnectorService`, `AddConnectorService`, `CreateConnectorInstance`, `TestConnectorInstance` and the others of `IngestionService`).
+
+**Before you start**, set `KNOWCEL_SECRETS_KEY` on the ingestion service: 32 random bytes as base64 (`openssl rand -base64 32`). It encrypts every secret Knowcelium stores (AES-256-GCM). Keep it as safe as a database password: without the key stored secrets cannot be read, and changing it makes them unreadable. While it is unset, approving a registered service, a service with a secret and an instance with a secret setting are refused with `SECRETS_KEY_MISSING`.
+
+**Register with a token.** An admin creates a registration token (valid 24 hours by default, 60 seconds to 30 days; shown once, stored hashed, usable once, revocable until used). The service then calls the registry, an HTTP API on `KNOWCEL_HTTP_PORT` (9202) of the ingestion service that is not routed through the gateway:
+
+```sh
+curl -X POST http://ingestion-service:9202/v1/register \
+  -H "Authorization: Bearer <registration token>" -H "Content-Type: application/json" \
+  -d '{"url": "https://wiki-connector.internal:8443", "info": <the service's /v1/info answer>}'
+# 201 {"service_id": "...", "status": "pending"}
+```
+
+The service is `pending` and nothing is fetched from it. It keeps calling `POST /v1/heartbeat` (same `Authorization` header, which identifies it from now on; body `{"url": "...", "info": ...}`, `info` optional to refresh what it says about itself). The answer is `{"status": "pending"|"approved"|"rejected", "secret": "..."}`; `secret` is present once an admin approved the service. It is the bearer secret Knowcelium sends with every call to the service. A `404` means the service is unknown (it was removed): register again with a new token. A `401` means the token is missing, unknown, expired, revoked or used (for `/v1/register`).
+
+**Add by URL.** An admin gives the URL (and the bearer secret the service expects, if it checks one); Knowcelium fetches `/v1/info` and the service is approved at once.
+
+**Rules for service URLs**
+
+- `https` unless an admin allows `http` for that service (`allow_http`). Settings and secrets are only sent to a service over `http` when it was allowed.
+- Link-local and metadata addresses (`169.254.0.0/16`, `fe80::/10`, `fd00:ec2::254`, `100.100.100.200`, `metadata.google.internal`, unspecified and multicast addresses) are always refused, with or without `allow_http`. The check runs on the URL, on the addresses its name resolves to when a service is added or approved, and again on every connection.
+- Redirects are not followed.
+
+**Instances.** An admin creates instances of an approved service: a name, who may read it (`public` or `team_ids`), `sync` and/or `live_search`, the interval and the settings. The settings are checked against the `settings_schema` of the service; a property with `writeOnly: true` is a secret. Secrets are stored encrypted, never returned by any API call (the instance lists only `secret_keys`, the names that have a value), never logged and never part of an event. On update, a secret left out or empty keeps its stored value. `TestConnectorInstance` asks the service to validate settings and answers with problems that name the setting to fix; it stores nothing.
+
+The service publishes `knowcel.ingestion.connectors_changed` (ids only) when a service or instance changes. The connector runtime reads instances with their decrypted secrets from the internal `ListManagedConnectors`, which Envoy does not route.
+
 ## Watched folder (`kind: folder`)
 
 | Setting | Meaning |

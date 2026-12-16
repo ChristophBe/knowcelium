@@ -5,6 +5,7 @@ services:
     language: go
     port: 9101
     metrics_port: 9201
+    http_port: 9301
     infra: [postgres, s3]
     env:
       KNOWCEL_NOTES_LIMIT: "100"

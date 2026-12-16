@@ -157,3 +157,13 @@ class ConnectorSearchReply(_message.Message):
     unavailable_connectors: _containers.RepeatedScalarFieldContainer[str]
     searched_connectors: _containers.RepeatedScalarFieldContainer[str]
     def __init__(self, snippets: _Optional[_Iterable[_Union[_ingestion_pb2.ConnectorSnippet, _Mapping]]] = ..., unavailable_connectors: _Optional[_Iterable[str]] = ..., searched_connectors: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class ConnectorsChanged(_message.Message):
+    __slots__ = ("service_ids", "instance_ids", "time")
+    SERVICE_IDS_FIELD_NUMBER: _ClassVar[int]
+    INSTANCE_IDS_FIELD_NUMBER: _ClassVar[int]
+    TIME_FIELD_NUMBER: _ClassVar[int]
+    service_ids: _containers.RepeatedScalarFieldContainer[str]
+    instance_ids: _containers.RepeatedScalarFieldContainer[str]
+    time: _timestamp_pb2.Timestamp
+    def __init__(self, service_ids: _Optional[_Iterable[str]] = ..., instance_ids: _Optional[_Iterable[str]] = ..., time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...

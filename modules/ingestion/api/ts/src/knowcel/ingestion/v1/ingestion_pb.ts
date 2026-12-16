@@ -5,16 +5,16 @@
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
-import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_struct, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { PageRequest, PageResponse } from "@knowcel/common-api/knowcel/common/v1/common_pb.js";
 import { file_knowcel_common_v1_common } from "@knowcel/common-api/knowcel/common/v1/common_pb.js";
-import type { Message } from "@bufbuild/protobuf";
+import type { JsonObject, Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file knowcel/ingestion/v1/ingestion.proto.
  */
 export const file_knowcel_ingestion_v1_ingestion: GenFile = /*@__PURE__*/
-  fileDesc("CiRrbm93Y2VsL2luZ2VzdGlvbi92MS9pbmdlc3Rpb24ucHJvdG8SFGtub3djZWwuaW5nZXN0aW9uLnYxItgCCgNKb2ISCgoCaWQYASABKAkSEwoLZG9jdW1lbnRfaWQYAiABKAkSEAoIZmlsZW5hbWUYAyABKAkSFAoMY29udGVudF90eXBlGAQgASgJEi8KBnN0YXR1cxgFIAEoDjIfLmtub3djZWwuaW5nZXN0aW9uLnYxLkpvYlN0YXR1cxINCgVlcnJvchgGIAEoCRITCgtjaHVua19jb3VudBgHIAEoBRIvCgtjcmVhdGVfdGltZRgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLdXBkYXRlX3RpbWUYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCHByb2dyZXNzGAogASgFEi0KBXN0YWdlGAsgASgOMh4ua25vd2NlbC5pbmdlc3Rpb24udjEuSm9iU3RhZ2USEAoIb3duZXJfaWQYDCABKAkisAEKE0NyZWF0ZVVwbG9hZFJlcXVlc3QSEAoIZmlsZW5hbWUYASABKAkSFAoMY29udGVudF90eXBlGAIgASgJEhIKCnNpemVfYnl0ZXMYAyABKAMSDQoFdGl0bGUYBCABKAkSDgoGc2hhMjU2GAUgASgJEiwKBmFjY2VzcxgHIAEoDjIcLmtub3djZWwuaW5nZXN0aW9uLnYxLkFjY2VzcxIQCgh0ZWFtX2lkcxgGIAMoCSJSChRDcmVhdGVVcGxvYWRSZXNwb25zZRImCgNqb2IYASABKAsyGS5rbm93Y2VsLmluZ2VzdGlvbi52MS5Kb2ISEgoKdXBsb2FkX3VybBgCIAEoCSJ3ChRSZXBsYWNlVXBsb2FkUmVxdWVzdBITCgtkb2N1bWVudF9pZBgBIAEoCRIQCghmaWxlbmFtZRgCIAEoCRIUCgxjb250ZW50X3R5cGUYAyABKAkSEgoKc2l6ZV9ieXRlcxgEIAEoAxIOCgZzaGEyNTYYBSABKAkiUwoVUmVwbGFjZVVwbG9hZFJlc3BvbnNlEiYKA2pvYhgBIAEoCzIZLmtub3djZWwuaW5nZXN0aW9uLnYxLkpvYhISCgp1cGxvYWRfdXJsGAIgASgJIicKFUNvbXBsZXRlVXBsb2FkUmVxdWVzdBIOCgZqb2JfaWQYASABKAkiQAoWQ29tcGxldGVVcGxvYWRSZXNwb25zZRImCgNqb2IYASABKAsyGS5rbm93Y2VsLmluZ2VzdGlvbi52MS5Kb2IiGwoNR2V0Sm9iUmVxdWVzdBIKCgJpZBgBIAEoCSI4Cg5HZXRKb2JSZXNwb25zZRImCgNqb2IYASABKAsyGS5rbm93Y2VsLmluZ2VzdGlvbi52MS5Kb2IiPwoPTGlzdEpvYnNSZXF1ZXN0EiwKBHBhZ2UYASABKAsyHi5rbm93Y2VsLmNvbW1vbi52MS5QYWdlUmVxdWVzdCJqChBMaXN0Sm9ic1Jlc3BvbnNlEicKBGpvYnMYASADKAsyGS5rbm93Y2VsLmluZ2VzdGlvbi52MS5Kb2ISLQoEcGFnZRgCIAEoCzIfLmtub3djZWwuY29tbW9uLnYxLlBhZ2VSZXNwb25zZSIdCg9XYXRjaEpvYlJlcXVlc3QSCgoCaWQYASABKAkiOgoQV2F0Y2hKb2JSZXNwb25zZRImCgNqb2IYASABKAsyGS5rbm93Y2VsLmluZ2VzdGlvbi52MS5Kb2IiIQoTUmVwcm9jZXNzSm9iUmVxdWVzdBIKCgJpZBgBIAEoCSI+ChRSZXByb2Nlc3NKb2JSZXNwb25zZRImCgNqb2IYASABKAsyGS5rbm93Y2VsLmluZ2VzdGlvbi52MS5Kb2Ii7AIKCUNvbm5lY3RvchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBGtpbmQYAyABKAkSDwoHZW5hYmxlZBgEIAEoCBI1CgZoZWFsdGgYBSABKA4yJS5rbm93Y2VsLmluZ2VzdGlvbi52MS5Db25uZWN0b3JIZWFsdGgSGAoQaW50ZXJ2YWxfc2Vjb25kcxgGIAEoBRI4ChRsYXN0X3N5bmNfc3RhcnRfdGltZRgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNgoSbGFzdF9zeW5jX2VuZF90aW1lGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI1ChFsYXN0X3N1Y2Nlc3NfdGltZRgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQZG9jdW1lbnRzX3N5bmNlZBgKIAEoBRISCgpsYXN0X2Vycm9yGAsgASgJIhcKFUxpc3RDb25uZWN0b3JzUmVxdWVzdCJNChZMaXN0Q29ubmVjdG9yc1Jlc3BvbnNlEjMKCmNvbm5lY3RvcnMYASADKAsyHy5rbm93Y2VsLmluZ2VzdGlvbi52MS5Db25uZWN0b3IiIQoTR2V0Q29ubmVjdG9yUmVxdWVzdBIKCgJpZBgBIAEoCSJKChRHZXRDb25uZWN0b3JSZXNwb25zZRIyCgljb25uZWN0b3IYASABKAsyHy5rbm93Y2VsLmluZ2VzdGlvbi52MS5Db25uZWN0b3IiYAoXU2VhcmNoQ29ubmVjdG9yc1JlcXVlc3QSDQoFcXVlcnkYASABKAkSFQoNY29ubmVjdG9yX2lkcxgCIAMoCRINCgVsaW1pdBgDIAEoBRIQCgh0ZWFtX2lkcxgEIAMoCSKRAQoYU2VhcmNoQ29ubmVjdG9yc1Jlc3BvbnNlEjgKCHNuaXBwZXRzGAEgAygLMiYua25vd2NlbC5pbmdlc3Rpb24udjEuQ29ubmVjdG9yU25pcHBldBIeChZ1bmF2YWlsYWJsZV9jb25uZWN0b3JzGAIgAygJEhsKE3NlYXJjaGVkX2Nvbm5lY3RvcnMYAyADKAkiawoQQ29ubmVjdG9yU25pcHBldBIRCgljb25uZWN0b3IYASABKAkSDQoFdGl0bGUYAiABKAkSDAoEdGV4dBgDIAEoCRISCgpzb3VyY2VfdXJsGAQgASgJEhMKC2V4dGVybmFsX2lkGAUgASgJKkQKBkFjY2VzcxIWChJBQ0NFU1NfVU5TUEVDSUZJRUQQABIRCg1BQ0NFU1NfUFVCTElDEAESDwoLQUNDRVNTX1RFQU0QAiqkAQoJSm9iU3RhdHVzEhoKFkpPQl9TVEFUVVNfVU5TUEVDSUZJRUQQABIdChlKT0JfU1RBVFVTX1BFTkRJTkdfVVBMT0FEEAESFQoRSk9CX1NUQVRVU19RVUVVRUQQAhIZChVKT0JfU1RBVFVTX1BST0NFU1NJTkcQAxITCg9KT0JfU1RBVFVTX0RPTkUQBBIVChFKT0JfU1RBVFVTX0ZBSUxFRBAFKocBCghKb2JTdGFnZRIZChVKT0JfU1RBR0VfVU5TUEVDSUZJRUQQABIYChRKT0JfU1RBR0VfRVhUUkFDVElORxABEhYKEkpPQl9TVEFHRV9DSFVOS0lORxACEhcKE0pPQl9TVEFHRV9FTUJFRERJTkcQAxIVChFKT0JfU1RBR0VfU1RPUklORxAEKsgBCg9Db25uZWN0b3JIZWFsdGgSIAocQ09OTkVDVE9SX0hFQUxUSF9VTlNQRUNJRklFRBAAEhwKGENPTk5FQ1RPUl9IRUFMVEhfSEVBTFRIWRABEh0KGUNPTk5FQ1RPUl9IRUFMVEhfREVHUkFERUQQAhIcChhDT05ORUNUT1JfSEVBTFRIX0ZBSUxJTkcQAxIaChZDT05ORUNUT1JfSEVBTFRIX1NUQUxFEAQSHAoYQ09OTkVDVE9SX0hFQUxUSF9VTktOT1dOEAUyiwgKEEluZ2VzdGlvblNlcnZpY2USZQoMQ3JlYXRlVXBsb2FkEikua25vd2NlbC5pbmdlc3Rpb24udjEuQ3JlYXRlVXBsb2FkUmVxdWVzdBoqLmtub3djZWwuaW5nZXN0aW9uLnYxLkNyZWF0ZVVwbG9hZFJlc3BvbnNlEmsKDkNvbXBsZXRlVXBsb2FkEisua25vd2NlbC5pbmdlc3Rpb24udjEuQ29tcGxldGVVcGxvYWRSZXF1ZXN0Giwua25vd2NlbC5pbmdlc3Rpb24udjEuQ29tcGxldGVVcGxvYWRSZXNwb25zZRJoCg1SZXBsYWNlVXBsb2FkEioua25vd2NlbC5pbmdlc3Rpb24udjEuUmVwbGFjZVVwbG9hZFJlcXVlc3QaKy5rbm93Y2VsLmluZ2VzdGlvbi52MS5SZXBsYWNlVXBsb2FkUmVzcG9uc2USUwoGR2V0Sm9iEiMua25vd2NlbC5pbmdlc3Rpb24udjEuR2V0Sm9iUmVxdWVzdBokLmtub3djZWwuaW5nZXN0aW9uLnYxLkdldEpvYlJlc3BvbnNlElkKCExpc3RKb2JzEiUua25vd2NlbC5pbmdlc3Rpb24udjEuTGlzdEpvYnNSZXF1ZXN0GiYua25vd2NlbC5pbmdlc3Rpb24udjEuTGlzdEpvYnNSZXNwb25zZRJbCghXYXRjaEpvYhIlLmtub3djZWwuaW5nZXN0aW9uLnYxLldhdGNoSm9iUmVxdWVzdBomLmtub3djZWwuaW5nZXN0aW9uLnYxLldhdGNoSm9iUmVzcG9uc2UwARJlCgxSZXByb2Nlc3NKb2ISKS5rbm93Y2VsLmluZ2VzdGlvbi52MS5SZXByb2Nlc3NKb2JSZXF1ZXN0Gioua25vd2NlbC5pbmdlc3Rpb24udjEuUmVwcm9jZXNzSm9iUmVzcG9uc2USawoOTGlzdENvbm5lY3RvcnMSKy5rbm93Y2VsLmluZ2VzdGlvbi52MS5MaXN0Q29ubmVjdG9yc1JlcXVlc3QaLC5rbm93Y2VsLmluZ2VzdGlvbi52MS5MaXN0Q29ubmVjdG9yc1Jlc3BvbnNlEmUKDEdldENvbm5lY3RvchIpLmtub3djZWwuaW5nZXN0aW9uLnYxLkdldENvbm5lY3RvclJlcXVlc3QaKi5rbm93Y2VsLmluZ2VzdGlvbi52MS5HZXRDb25uZWN0b3JSZXNwb25zZRJxChBTZWFyY2hDb25uZWN0b3JzEi0ua25vd2NlbC5pbmdlc3Rpb24udjEuU2VhcmNoQ29ubmVjdG9yc1JlcXVlc3QaLi5rbm93Y2VsLmluZ2VzdGlvbi52MS5TZWFyY2hDb25uZWN0b3JzUmVzcG9uc2VCVFpSZ2l0aHViLmNvbS9DaHJpc3RvcGhCZS9rbm93Y2VsaXVtL21vZHVsZXMvaW5nZXN0aW9uL2FwaS9nby9pbmdlc3Rpb252MTtpbmdlc3Rpb252MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_knowcel_common_v1_common]);
+  fileDesc("CiRrbm93Y2VsL2luZ2VzdGlvbi92MS9pbmdlc3Rpb24ucHJvdG8SFGtub3djZWwuaW5nZXN0aW9uLnYxItgCCgNKb2ISCgoCaWQYASABKAkSEwoLZG9jdW1lbnRfaWQYAiABKAkSEAoIZmlsZW5hbWUYAyABKAkSFAoMY29udGVudF90eXBlGAQgASgJEi8KBnN0YXR1cxgFIAEoDjIfLmtub3djZWwuaW5nZXN0aW9uLnYxLkpvYlN0YXR1cxINCgVlcnJvchgGIAEoCRITCgtjaHVua19jb3VudBgHIAEoBRIvCgtjcmVhdGVfdGltZRgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLdXBkYXRlX3RpbWUYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCHByb2dyZXNzGAogASgFEi0KBXN0YWdlGAsgASgOMh4ua25vd2NlbC5pbmdlc3Rpb24udjEuSm9iU3RhZ2USEAoIb3duZXJfaWQYDCABKAkisAEKE0NyZWF0ZVVwbG9hZFJlcXVlc3QSEAoIZmlsZW5hbWUYASABKAkSFAoMY29udGVudF90eXBlGAIgASgJEhIKCnNpemVfYnl0ZXMYAyABKAMSDQoFdGl0bGUYBCABKAkSDgoGc2hhMjU2GAUgASgJEiwKBmFjY2VzcxgHIAEoDjIcLmtub3djZWwuaW5nZXN0aW9uLnYxLkFjY2VzcxIQCgh0ZWFtX2lkcxgGIAMoCSJSChRDcmVhdGVVcGxvYWRSZXNwb25zZRImCgNqb2IYASABKAsyGS5rbm93Y2VsLmluZ2VzdGlvbi52MS5Kb2ISEgoKdXBsb2FkX3VybBgCIAEoCSJ3ChRSZXBsYWNlVXBsb2FkUmVxdWVzdBITCgtkb2N1bWVudF9pZBgBIAEoCRIQCghmaWxlbmFtZRgCIAEoCRIUCgxjb250ZW50X3R5cGUYAyABKAkSEgoKc2l6ZV9ieXRlcxgEIAEoAxIOCgZzaGEyNTYYBSABKAkiUwoVUmVwbGFjZVVwbG9hZFJlc3BvbnNlEiYKA2pvYhgBIAEoCzIZLmtub3djZWwuaW5nZXN0aW9uLnYxLkpvYhISCgp1cGxvYWRfdXJsGAIgASgJIicKFUNvbXBsZXRlVXBsb2FkUmVxdWVzdBIOCgZqb2JfaWQYASABKAkiQAoWQ29tcGxldGVVcGxvYWRSZXNwb25zZRImCgNqb2IYASABKAsyGS5rbm93Y2VsLmluZ2VzdGlvbi52MS5Kb2IiGwoNR2V0Sm9iUmVxdWVzdBIKCgJpZBgBIAEoCSI4Cg5HZXRKb2JSZXNwb25zZRImCgNqb2IYASABKAsyGS5rbm93Y2VsLmluZ2VzdGlvbi52MS5Kb2IiPwoPTGlzdEpvYnNSZXF1ZXN0EiwKBHBhZ2UYASABKAsyHi5rbm93Y2VsLmNvbW1vbi52MS5QYWdlUmVxdWVzdCJqChBMaXN0Sm9ic1Jlc3BvbnNlEicKBGpvYnMYASADKAsyGS5rbm93Y2VsLmluZ2VzdGlvbi52MS5Kb2ISLQoEcGFnZRgCIAEoCzIfLmtub3djZWwuY29tbW9uLnYxLlBhZ2VSZXNwb25zZSIdCg9XYXRjaEpvYlJlcXVlc3QSCgoCaWQYASABKAkiOgoQV2F0Y2hKb2JSZXNwb25zZRImCgNqb2IYASABKAsyGS5rbm93Y2VsLmluZ2VzdGlvbi52MS5Kb2IiIQoTUmVwcm9jZXNzSm9iUmVxdWVzdBIKCgJpZBgBIAEoCSI+ChRSZXByb2Nlc3NKb2JSZXNwb25zZRImCgNqb2IYASABKAsyGS5rbm93Y2VsLmluZ2VzdGlvbi52MS5Kb2Ii7AIKCUNvbm5lY3RvchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBGtpbmQYAyABKAkSDwoHZW5hYmxlZBgEIAEoCBI1CgZoZWFsdGgYBSABKA4yJS5rbm93Y2VsLmluZ2VzdGlvbi52MS5Db25uZWN0b3JIZWFsdGgSGAoQaW50ZXJ2YWxfc2Vjb25kcxgGIAEoBRI4ChRsYXN0X3N5bmNfc3RhcnRfdGltZRgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNgoSbGFzdF9zeW5jX2VuZF90aW1lGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI1ChFsYXN0X3N1Y2Nlc3NfdGltZRgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQZG9jdW1lbnRzX3N5bmNlZBgKIAEoBRISCgpsYXN0X2Vycm9yGAsgASgJIhcKFUxpc3RDb25uZWN0b3JzUmVxdWVzdCJNChZMaXN0Q29ubmVjdG9yc1Jlc3BvbnNlEjMKCmNvbm5lY3RvcnMYASADKAsyHy5rbm93Y2VsLmluZ2VzdGlvbi52MS5Db25uZWN0b3IiIQoTR2V0Q29ubmVjdG9yUmVxdWVzdBIKCgJpZBgBIAEoCSJKChRHZXRDb25uZWN0b3JSZXNwb25zZRIyCgljb25uZWN0b3IYASABKAsyHy5rbm93Y2VsLmluZ2VzdGlvbi52MS5Db25uZWN0b3IiYAoXU2VhcmNoQ29ubmVjdG9yc1JlcXVlc3QSDQoFcXVlcnkYASABKAkSFQoNY29ubmVjdG9yX2lkcxgCIAMoCRINCgVsaW1pdBgDIAEoBRIQCgh0ZWFtX2lkcxgEIAMoCSKRAQoYU2VhcmNoQ29ubmVjdG9yc1Jlc3BvbnNlEjgKCHNuaXBwZXRzGAEgAygLMiYua25vd2NlbC5pbmdlc3Rpb24udjEuQ29ubmVjdG9yU25pcHBldBIeChZ1bmF2YWlsYWJsZV9jb25uZWN0b3JzGAIgAygJEhsKE3NlYXJjaGVkX2Nvbm5lY3RvcnMYAyADKAkiawoQQ29ubmVjdG9yU25pcHBldBIRCgljb25uZWN0b3IYASABKAkSDQoFdGl0bGUYAiABKAkSDAoEdGV4dBgDIAEoCRISCgpzb3VyY2VfdXJsGAQgASgJEhMKC2V4dGVybmFsX2lkGAUgASgJIpIDChBDb25uZWN0b3JTZXJ2aWNlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSCwoDdXJsGAMgASgJEgwKBGtpbmQYBCABKAkSEwoLZGVzY3JpcHRpb24YBSABKAkSDwoHdmVyc2lvbhgGIAEoCRI8CgZzdGF0dXMYByABKA4yLC5rbm93Y2VsLmluZ2VzdGlvbi52MS5Db25uZWN0b3JTZXJ2aWNlU3RhdHVzEhIKCnJlZ2lzdGVyZWQYCCABKAgSEgoKYWxsb3dfaHR0cBgJIAEoCBIUCgxjYXBhYmlsaXRpZXMYCiADKAkSEAoIY29tcGxldGUYCyABKAgSMAoPc2V0dGluZ3Nfc2NoZW1hGAwgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBIvCgtjcmVhdGVfdGltZRgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMgoObGFzdF9zZWVuX3RpbWUYDiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkQKHkNyZWF0ZVJlZ2lzdHJhdGlvblRva2VuUmVxdWVzdBINCgVsYWJlbBgBIAEoCRITCgt0dGxfc2Vjb25kcxgCIAEoBSJtCh9DcmVhdGVSZWdpc3RyYXRpb25Ub2tlblJlc3BvbnNlEgoKAmlkGAEgASgJEg0KBXRva2VuGAIgASgJEi8KC2V4cGlyZV90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIsCh5SZXZva2VSZWdpc3RyYXRpb25Ub2tlblJlcXVlc3QSCgoCaWQYASABKAkiIQofUmV2b2tlUmVnaXN0cmF0aW9uVG9rZW5SZXNwb25zZSIeChxMaXN0Q29ubmVjdG9yU2VydmljZXNSZXF1ZXN0IlkKHUxpc3RDb25uZWN0b3JTZXJ2aWNlc1Jlc3BvbnNlEjgKCHNlcnZpY2VzGAEgAygLMiYua25vd2NlbC5pbmdlc3Rpb24udjEuQ29ubmVjdG9yU2VydmljZSJACh5BcHByb3ZlQ29ubmVjdG9yU2VydmljZVJlcXVlc3QSCgoCaWQYASABKAkSEgoKYWxsb3dfaHR0cBgCIAEoCCJaCh9BcHByb3ZlQ29ubmVjdG9yU2VydmljZVJlc3BvbnNlEjcKB3NlcnZpY2UYASABKAsyJi5rbm93Y2VsLmluZ2VzdGlvbi52MS5Db25uZWN0b3JTZXJ2aWNlIisKHVJlamVjdENvbm5lY3RvclNlcnZpY2VSZXF1ZXN0EgoKAmlkGAEgASgJIlkKHlJlamVjdENvbm5lY3RvclNlcnZpY2VSZXNwb25zZRI3CgdzZXJ2aWNlGAEgASgLMiYua25vd2NlbC5pbmdlc3Rpb24udjEuQ29ubmVjdG9yU2VydmljZSIrCh1SZW1vdmVDb25uZWN0b3JTZXJ2aWNlUmVxdWVzdBIKCgJpZBgBIAEoCSIgCh5SZW1vdmVDb25uZWN0b3JTZXJ2aWNlUmVzcG9uc2UiTQoaQWRkQ29ubmVjdG9yU2VydmljZVJlcXVlc3QSCwoDdXJsGAEgASgJEg4KBnNlY3JldBgCIAEoCRISCgphbGxvd19odHRwGAMgASgIIlYKG0FkZENvbm5lY3RvclNlcnZpY2VSZXNwb25zZRI3CgdzZXJ2aWNlGAEgASgLMiYua25vd2NlbC5pbmdlc3Rpb24udjEuQ29ubmVjdG9yU2VydmljZSLUAgoRQ29ubmVjdG9ySW5zdGFuY2USCgoCaWQYASABKAkSEgoKc2VydmljZV9pZBgCIAEoCRIMCgRuYW1lGAMgASgJEhAKCG93bmVyX2lkGAQgASgJEg4KBnB1YmxpYxgFIAEoCBIQCgh0ZWFtX2lkcxgGIAMoCRIMCgRzeW5jGAcgASgIEhMKC2xpdmVfc2VhcmNoGAggASgIEhgKEGludGVydmFsX3NlY29uZHMYCSABKAUSKQoIc2V0dGluZ3MYCiABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0EhMKC3NlY3JldF9rZXlzGAsgAygJEi8KC2NyZWF0ZV90aW1lGAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgt1cGRhdGVfdGltZRgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAirwEKFUNvbm5lY3Rvckluc3RhbmNlU3BlYxIMCgRuYW1lGAEgASgJEg4KBnB1YmxpYxgCIAEoCBIQCgh0ZWFtX2lkcxgDIAMoCRIMCgRzeW5jGAQgASgIEhMKC2xpdmVfc2VhcmNoGAUgASgIEhgKEGludGVydmFsX3NlY29uZHMYBiABKAUSKQoIc2V0dGluZ3MYByABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0Ih8KHUxpc3RDb25uZWN0b3JJbnN0YW5jZXNSZXF1ZXN0IlwKHkxpc3RDb25uZWN0b3JJbnN0YW5jZXNSZXNwb25zZRI6CglpbnN0YW5jZXMYASADKAsyJy5rbm93Y2VsLmluZ2VzdGlvbi52MS5Db25uZWN0b3JJbnN0YW5jZSJvCh5DcmVhdGVDb25uZWN0b3JJbnN0YW5jZVJlcXVlc3QSEgoKc2VydmljZV9pZBgBIAEoCRI5CgRzcGVjGAIgASgLMisua25vd2NlbC5pbmdlc3Rpb24udjEuQ29ubmVjdG9ySW5zdGFuY2VTcGVjIlwKH0NyZWF0ZUNvbm5lY3Rvckluc3RhbmNlUmVzcG9uc2USOQoIaW5zdGFuY2UYASABKAsyJy5rbm93Y2VsLmluZ2VzdGlvbi52MS5Db25uZWN0b3JJbnN0YW5jZSJnCh5VcGRhdGVDb25uZWN0b3JJbnN0YW5jZVJlcXVlc3QSCgoCaWQYASABKAkSOQoEc3BlYxgCIAEoCzIrLmtub3djZWwuaW5nZXN0aW9uLnYxLkNvbm5lY3Rvckluc3RhbmNlU3BlYyJcCh9VcGRhdGVDb25uZWN0b3JJbnN0YW5jZVJlc3BvbnNlEjkKCGluc3RhbmNlGAEgASgLMicua25vd2NlbC5pbmdlc3Rpb24udjEuQ29ubmVjdG9ySW5zdGFuY2UiLAoeRGVsZXRlQ29ubmVjdG9ySW5zdGFuY2VSZXF1ZXN0EgoKAmlkGAEgASgJIiEKH0RlbGV0ZUNvbm5lY3Rvckluc3RhbmNlUmVzcG9uc2UicgocVGVzdENvbm5lY3Rvckluc3RhbmNlUmVxdWVzdBISCgpzZXJ2aWNlX2lkGAEgASgJEhMKC2luc3RhbmNlX2lkGAIgASgJEikKCHNldHRpbmdzGAMgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdCJjCh1UZXN0Q29ubmVjdG9ySW5zdGFuY2VSZXNwb25zZRIKCgJvaxgBIAEoCBI2Cghwcm9ibGVtcxgCIAMoCzIkLmtub3djZWwuaW5nZXN0aW9uLnYxLlNldHRpbmdQcm9ibGVtIjIKDlNldHRpbmdQcm9ibGVtEg8KB3NldHRpbmcYASABKAkSDwoHbWVzc2FnZRgCIAEoCSIeChxMaXN0TWFuYWdlZENvbm5lY3RvcnNSZXF1ZXN0IlsKHUxpc3RNYW5hZ2VkQ29ubmVjdG9yc1Jlc3BvbnNlEjoKCmNvbm5lY3RvcnMYASADKAsyJi5rbm93Y2VsLmluZ2VzdGlvbi52MS5NYW5hZ2VkQ29ubmVjdG9yIqUBChBNYW5hZ2VkQ29ubmVjdG9yEjkKCGluc3RhbmNlGAEgASgLMicua25vd2NlbC5pbmdlc3Rpb24udjEuQ29ubmVjdG9ySW5zdGFuY2USEwoLc2VydmljZV91cmwYAiABKAkSFgoOc2VydmljZV9zZWNyZXQYAyABKAkSKQoIc2V0dGluZ3MYBCABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0KkQKBkFjY2VzcxIWChJBQ0NFU1NfVU5TUEVDSUZJRUQQABIRCg1BQ0NFU1NfUFVCTElDEAESDwoLQUNDRVNTX1RFQU0QAiqkAQoJSm9iU3RhdHVzEhoKFkpPQl9TVEFUVVNfVU5TUEVDSUZJRUQQABIdChlKT0JfU1RBVFVTX1BFTkRJTkdfVVBMT0FEEAESFQoRSk9CX1NUQVRVU19RVUVVRUQQAhIZChVKT0JfU1RBVFVTX1BST0NFU1NJTkcQAxITCg9KT0JfU1RBVFVTX0RPTkUQBBIVChFKT0JfU1RBVFVTX0ZBSUxFRBAFKocBCghKb2JTdGFnZRIZChVKT0JfU1RBR0VfVU5TUEVDSUZJRUQQABIYChRKT0JfU1RBR0VfRVhUUkFDVElORxABEhYKEkpPQl9TVEFHRV9DSFVOS0lORxACEhcKE0pPQl9TVEFHRV9FTUJFRERJTkcQAxIVChFKT0JfU1RBR0VfU1RPUklORxAEKsgBCg9Db25uZWN0b3JIZWFsdGgSIAocQ09OTkVDVE9SX0hFQUxUSF9VTlNQRUNJRklFRBAAEhwKGENPTk5FQ1RPUl9IRUFMVEhfSEVBTFRIWRABEh0KGUNPTk5FQ1RPUl9IRUFMVEhfREVHUkFERUQQAhIcChhDT05ORUNUT1JfSEVBTFRIX0ZBSUxJTkcQAxIaChZDT05ORUNUT1JfSEVBTFRIX1NUQUxFEAQSHAoYQ09OTkVDVE9SX0hFQUxUSF9VTktOT1dOEAUqtgEKFkNvbm5lY3RvclNlcnZpY2VTdGF0dXMSKAokQ09OTkVDVE9SX1NFUlZJQ0VfU1RBVFVTX1VOU1BFQ0lGSUVEEAASJAogQ09OTkVDVE9SX1NFUlZJQ0VfU1RBVFVTX1BFTkRJTkcQARIlCiFDT05ORUNUT1JfU0VSVklDRV9TVEFUVVNfQVBQUk9WRUQQAhIlCiFDT05ORUNUT1JfU0VSVklDRV9TVEFUVVNfUkVKRUNURUQQAzLYFQoQSW5nZXN0aW9uU2VydmljZRJlCgxDcmVhdGVVcGxvYWQSKS5rbm93Y2VsLmluZ2VzdGlvbi52MS5DcmVhdGVVcGxvYWRSZXF1ZXN0Gioua25vd2NlbC5pbmdlc3Rpb24udjEuQ3JlYXRlVXBsb2FkUmVzcG9uc2USawoOQ29tcGxldGVVcGxvYWQSKy5rbm93Y2VsLmluZ2VzdGlvbi52MS5Db21wbGV0ZVVwbG9hZFJlcXVlc3QaLC5rbm93Y2VsLmluZ2VzdGlvbi52MS5Db21wbGV0ZVVwbG9hZFJlc3BvbnNlEmgKDVJlcGxhY2VVcGxvYWQSKi5rbm93Y2VsLmluZ2VzdGlvbi52MS5SZXBsYWNlVXBsb2FkUmVxdWVzdBorLmtub3djZWwuaW5nZXN0aW9uLnYxLlJlcGxhY2VVcGxvYWRSZXNwb25zZRJTCgZHZXRKb2ISIy5rbm93Y2VsLmluZ2VzdGlvbi52MS5HZXRKb2JSZXF1ZXN0GiQua25vd2NlbC5pbmdlc3Rpb24udjEuR2V0Sm9iUmVzcG9uc2USWQoITGlzdEpvYnMSJS5rbm93Y2VsLmluZ2VzdGlvbi52MS5MaXN0Sm9ic1JlcXVlc3QaJi5rbm93Y2VsLmluZ2VzdGlvbi52MS5MaXN0Sm9ic1Jlc3BvbnNlElsKCFdhdGNoSm9iEiUua25vd2NlbC5pbmdlc3Rpb24udjEuV2F0Y2hKb2JSZXF1ZXN0GiYua25vd2NlbC5pbmdlc3Rpb24udjEuV2F0Y2hKb2JSZXNwb25zZTABEmUKDFJlcHJvY2Vzc0pvYhIpLmtub3djZWwuaW5nZXN0aW9uLnYxLlJlcHJvY2Vzc0pvYlJlcXVlc3QaKi5rbm93Y2VsLmluZ2VzdGlvbi52MS5SZXByb2Nlc3NKb2JSZXNwb25zZRJrCg5MaXN0Q29ubmVjdG9ycxIrLmtub3djZWwuaW5nZXN0aW9uLnYxLkxpc3RDb25uZWN0b3JzUmVxdWVzdBosLmtub3djZWwuaW5nZXN0aW9uLnYxLkxpc3RDb25uZWN0b3JzUmVzcG9uc2USZQoMR2V0Q29ubmVjdG9yEikua25vd2NlbC5pbmdlc3Rpb24udjEuR2V0Q29ubmVjdG9yUmVxdWVzdBoqLmtub3djZWwuaW5nZXN0aW9uLnYxLkdldENvbm5lY3RvclJlc3BvbnNlEnEKEFNlYXJjaENvbm5lY3RvcnMSLS5rbm93Y2VsLmluZ2VzdGlvbi52MS5TZWFyY2hDb25uZWN0b3JzUmVxdWVzdBouLmtub3djZWwuaW5nZXN0aW9uLnYxLlNlYXJjaENvbm5lY3RvcnNSZXNwb25zZRKGAQoXQ3JlYXRlUmVnaXN0cmF0aW9uVG9rZW4SNC5rbm93Y2VsLmluZ2VzdGlvbi52MS5DcmVhdGVSZWdpc3RyYXRpb25Ub2tlblJlcXVlc3QaNS5rbm93Y2VsLmluZ2VzdGlvbi52MS5DcmVhdGVSZWdpc3RyYXRpb25Ub2tlblJlc3BvbnNlEoYBChdSZXZva2VSZWdpc3RyYXRpb25Ub2tlbhI0Lmtub3djZWwuaW5nZXN0aW9uLnYxLlJldm9rZVJlZ2lzdHJhdGlvblRva2VuUmVxdWVzdBo1Lmtub3djZWwuaW5nZXN0aW9uLnYxLlJldm9rZVJlZ2lzdHJhdGlvblRva2VuUmVzcG9uc2USgAEKFUxpc3RDb25uZWN0b3JTZXJ2aWNlcxIyLmtub3djZWwuaW5nZXN0aW9uLnYxLkxpc3RDb25uZWN0b3JTZXJ2aWNlc1JlcXVlc3QaMy5rbm93Y2VsLmluZ2VzdGlvbi52MS5MaXN0Q29ubmVjdG9yU2VydmljZXNSZXNwb25zZRKGAQoXQXBwcm92ZUNvbm5lY3RvclNlcnZpY2USNC5rbm93Y2VsLmluZ2VzdGlvbi52MS5BcHByb3ZlQ29ubmVjdG9yU2VydmljZVJlcXVlc3QaNS5rbm93Y2VsLmluZ2VzdGlvbi52MS5BcHByb3ZlQ29ubmVjdG9yU2VydmljZVJlc3BvbnNlEoMBChZSZWplY3RDb25uZWN0b3JTZXJ2aWNlEjMua25vd2NlbC5pbmdlc3Rpb24udjEuUmVqZWN0Q29ubmVjdG9yU2VydmljZVJlcXVlc3QaNC5rbm93Y2VsLmluZ2VzdGlvbi52MS5SZWplY3RDb25uZWN0b3JTZXJ2aWNlUmVzcG9uc2USgwEKFlJlbW92ZUNvbm5lY3RvclNlcnZpY2USMy5rbm93Y2VsLmluZ2VzdGlvbi52MS5SZW1vdmVDb25uZWN0b3JTZXJ2aWNlUmVxdWVzdBo0Lmtub3djZWwuaW5nZXN0aW9uLnYxLlJlbW92ZUNvbm5lY3RvclNlcnZpY2VSZXNwb25zZRJ6ChNBZGRDb25uZWN0b3JTZXJ2aWNlEjAua25vd2NlbC5pbmdlc3Rpb24udjEuQWRkQ29ubmVjdG9yU2VydmljZVJlcXVlc3QaMS5rbm93Y2VsLmluZ2VzdGlvbi52MS5BZGRDb25uZWN0b3JTZXJ2aWNlUmVzcG9uc2USgwEKFkxpc3RDb25uZWN0b3JJbnN0YW5jZXMSMy5rbm93Y2VsLmluZ2VzdGlvbi52MS5MaXN0Q29ubmVjdG9ySW5zdGFuY2VzUmVxdWVzdBo0Lmtub3djZWwuaW5nZXN0aW9uLnYxLkxpc3RDb25uZWN0b3JJbnN0YW5jZXNSZXNwb25zZRKGAQoXQ3JlYXRlQ29ubmVjdG9ySW5zdGFuY2USNC5rbm93Y2VsLmluZ2VzdGlvbi52MS5DcmVhdGVDb25uZWN0b3JJbnN0YW5jZVJlcXVlc3QaNS5rbm93Y2VsLmluZ2VzdGlvbi52MS5DcmVhdGVDb25uZWN0b3JJbnN0YW5jZVJlc3BvbnNlEoYBChdVcGRhdGVDb25uZWN0b3JJbnN0YW5jZRI0Lmtub3djZWwuaW5nZXN0aW9uLnYxLlVwZGF0ZUNvbm5lY3Rvckluc3RhbmNlUmVxdWVzdBo1Lmtub3djZWwuaW5nZXN0aW9uLnYxLlVwZGF0ZUNvbm5lY3Rvckluc3RhbmNlUmVzcG9uc2UShgEKF0RlbGV0ZUNvbm5lY3Rvckluc3RhbmNlEjQua25vd2NlbC5pbmdlc3Rpb24udjEuRGVsZXRlQ29ubmVjdG9ySW5zdGFuY2VSZXF1ZXN0GjUua25vd2NlbC5pbmdlc3Rpb24udjEuRGVsZXRlQ29ubmVjdG9ySW5zdGFuY2VSZXNwb25zZRKAAQoVVGVzdENvbm5lY3Rvckluc3RhbmNlEjIua25vd2NlbC5pbmdlc3Rpb24udjEuVGVzdENvbm5lY3Rvckluc3RhbmNlUmVxdWVzdBozLmtub3djZWwuaW5nZXN0aW9uLnYxLlRlc3RDb25uZWN0b3JJbnN0YW5jZVJlc3BvbnNlEoABChVMaXN0TWFuYWdlZENvbm5lY3RvcnMSMi5rbm93Y2VsLmluZ2VzdGlvbi52MS5MaXN0TWFuYWdlZENvbm5lY3RvcnNSZXF1ZXN0GjMua25vd2NlbC5pbmdlc3Rpb24udjEuTGlzdE1hbmFnZWRDb25uZWN0b3JzUmVzcG9uc2VCVFpSZ2l0aHViLmNvbS9DaHJpc3RvcGhCZS9rbm93Y2VsaXVtL21vZHVsZXMvaW5nZXN0aW9uL2FwaS9nby9pbmdlc3Rpb252MTtpbmdlc3Rpb252MWIGcHJvdG8z", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_knowcel_common_v1_common]);
 
 /**
  * @generated from message knowcel.ingestion.v1.Job
@@ -702,6 +702,807 @@ export const ConnectorSnippetSchema: GenMessage<ConnectorSnippet> = /*@__PURE__*
   messageDesc(file_knowcel_ingestion_v1_ingestion, 22);
 
 /**
+ * ConnectorService is a connector service Knowcelium knows. Its secret is
+ * never part of it.
+ *
+ * @generated from message knowcel.ingestion.v1.ConnectorService
+ */
+export type ConnectorService = Message<"knowcel.ingestion.v1.ConnectorService"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * Shown to administrators: the title the service reports in /v1/info.
+   *
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * The base URL Knowcelium calls.
+   *
+   * @generated from field: string url = 3;
+   */
+  url: string;
+
+  /**
+   * The kind the service reports, for example "mcp".
+   *
+   * @generated from field: string kind = 4;
+   */
+  kind: string;
+
+  /**
+   * @generated from field: string description = 5;
+   */
+  description: string;
+
+  /**
+   * @generated from field: string version = 6;
+   */
+  version: string;
+
+  /**
+   * @generated from field: knowcel.ingestion.v1.ConnectorServiceStatus status = 7;
+   */
+  status: ConnectorServiceStatus;
+
+  /**
+   * True when the service registered itself, false when it was added by URL.
+   *
+   * @generated from field: bool registered = 8;
+   */
+  registered: boolean;
+
+  /**
+   * Whether Knowcelium may send settings and secrets to the service over http.
+   *
+   * @generated from field: bool allow_http = 9;
+   */
+  allowHttp: boolean;
+
+  /**
+   * What its instances can do: "sync", "search".
+   *
+   * @generated from field: repeated string capabilities = 10;
+   */
+  capabilities: string[];
+
+  /**
+   * True when /v1/changes lists every item (see the contract's Info.complete).
+   *
+   * @generated from field: bool complete = 11;
+   */
+  complete: boolean;
+
+  /**
+   * The JSON Schema of the settings of an instance, from /v1/info.
+   *
+   * @generated from field: google.protobuf.Struct settings_schema = 12;
+   */
+  settingsSchema?: JsonObject | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp create_time = 13;
+   */
+  createTime?: Timestamp | undefined;
+
+  /**
+   * The last heartbeat or successful /v1/info; unset until one happened.
+   *
+   * @generated from field: google.protobuf.Timestamp last_seen_time = 14;
+   */
+  lastSeenTime?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.ConnectorService.
+ * Use `create(ConnectorServiceSchema)` to create a new message.
+ */
+export const ConnectorServiceSchema: GenMessage<ConnectorService> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 23);
+
+/**
+ * @generated from message knowcel.ingestion.v1.CreateRegistrationTokenRequest
+ */
+export type CreateRegistrationTokenRequest = Message<"knowcel.ingestion.v1.CreateRegistrationTokenRequest"> & {
+  /**
+   * What the token is for, shown in logs (for example the service's name).
+   *
+   * @generated from field: string label = 1;
+   */
+  label: string;
+
+  /**
+   * Seconds the token stays valid, 60 to 30 days; 0 means 24 hours.
+   *
+   * @generated from field: int32 ttl_seconds = 2;
+   */
+  ttlSeconds: number;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.CreateRegistrationTokenRequest.
+ * Use `create(CreateRegistrationTokenRequestSchema)` to create a new message.
+ */
+export const CreateRegistrationTokenRequestSchema: GenMessage<CreateRegistrationTokenRequest> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 24);
+
+/**
+ * @generated from message knowcel.ingestion.v1.CreateRegistrationTokenResponse
+ */
+export type CreateRegistrationTokenResponse = Message<"knowcel.ingestion.v1.CreateRegistrationTokenResponse"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * The token, shown only now.
+   *
+   * @generated from field: string token = 2;
+   */
+  token: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp expire_time = 3;
+   */
+  expireTime?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.CreateRegistrationTokenResponse.
+ * Use `create(CreateRegistrationTokenResponseSchema)` to create a new message.
+ */
+export const CreateRegistrationTokenResponseSchema: GenMessage<CreateRegistrationTokenResponse> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 25);
+
+/**
+ * @generated from message knowcel.ingestion.v1.RevokeRegistrationTokenRequest
+ */
+export type RevokeRegistrationTokenRequest = Message<"knowcel.ingestion.v1.RevokeRegistrationTokenRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.RevokeRegistrationTokenRequest.
+ * Use `create(RevokeRegistrationTokenRequestSchema)` to create a new message.
+ */
+export const RevokeRegistrationTokenRequestSchema: GenMessage<RevokeRegistrationTokenRequest> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 26);
+
+/**
+ * @generated from message knowcel.ingestion.v1.RevokeRegistrationTokenResponse
+ */
+export type RevokeRegistrationTokenResponse = Message<"knowcel.ingestion.v1.RevokeRegistrationTokenResponse"> & {
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.RevokeRegistrationTokenResponse.
+ * Use `create(RevokeRegistrationTokenResponseSchema)` to create a new message.
+ */
+export const RevokeRegistrationTokenResponseSchema: GenMessage<RevokeRegistrationTokenResponse> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 27);
+
+/**
+ * @generated from message knowcel.ingestion.v1.ListConnectorServicesRequest
+ */
+export type ListConnectorServicesRequest = Message<"knowcel.ingestion.v1.ListConnectorServicesRequest"> & {
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.ListConnectorServicesRequest.
+ * Use `create(ListConnectorServicesRequestSchema)` to create a new message.
+ */
+export const ListConnectorServicesRequestSchema: GenMessage<ListConnectorServicesRequest> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 28);
+
+/**
+ * @generated from message knowcel.ingestion.v1.ListConnectorServicesResponse
+ */
+export type ListConnectorServicesResponse = Message<"knowcel.ingestion.v1.ListConnectorServicesResponse"> & {
+  /**
+   * @generated from field: repeated knowcel.ingestion.v1.ConnectorService services = 1;
+   */
+  services: ConnectorService[];
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.ListConnectorServicesResponse.
+ * Use `create(ListConnectorServicesResponseSchema)` to create a new message.
+ */
+export const ListConnectorServicesResponseSchema: GenMessage<ListConnectorServicesResponse> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 29);
+
+/**
+ * @generated from message knowcel.ingestion.v1.ApproveConnectorServiceRequest
+ */
+export type ApproveConnectorServiceRequest = Message<"knowcel.ingestion.v1.ApproveConnectorServiceRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: bool allow_http = 2;
+   */
+  allowHttp: boolean;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.ApproveConnectorServiceRequest.
+ * Use `create(ApproveConnectorServiceRequestSchema)` to create a new message.
+ */
+export const ApproveConnectorServiceRequestSchema: GenMessage<ApproveConnectorServiceRequest> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 30);
+
+/**
+ * @generated from message knowcel.ingestion.v1.ApproveConnectorServiceResponse
+ */
+export type ApproveConnectorServiceResponse = Message<"knowcel.ingestion.v1.ApproveConnectorServiceResponse"> & {
+  /**
+   * @generated from field: knowcel.ingestion.v1.ConnectorService service = 1;
+   */
+  service?: ConnectorService | undefined;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.ApproveConnectorServiceResponse.
+ * Use `create(ApproveConnectorServiceResponseSchema)` to create a new message.
+ */
+export const ApproveConnectorServiceResponseSchema: GenMessage<ApproveConnectorServiceResponse> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 31);
+
+/**
+ * @generated from message knowcel.ingestion.v1.RejectConnectorServiceRequest
+ */
+export type RejectConnectorServiceRequest = Message<"knowcel.ingestion.v1.RejectConnectorServiceRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.RejectConnectorServiceRequest.
+ * Use `create(RejectConnectorServiceRequestSchema)` to create a new message.
+ */
+export const RejectConnectorServiceRequestSchema: GenMessage<RejectConnectorServiceRequest> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 32);
+
+/**
+ * @generated from message knowcel.ingestion.v1.RejectConnectorServiceResponse
+ */
+export type RejectConnectorServiceResponse = Message<"knowcel.ingestion.v1.RejectConnectorServiceResponse"> & {
+  /**
+   * @generated from field: knowcel.ingestion.v1.ConnectorService service = 1;
+   */
+  service?: ConnectorService | undefined;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.RejectConnectorServiceResponse.
+ * Use `create(RejectConnectorServiceResponseSchema)` to create a new message.
+ */
+export const RejectConnectorServiceResponseSchema: GenMessage<RejectConnectorServiceResponse> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 33);
+
+/**
+ * @generated from message knowcel.ingestion.v1.RemoveConnectorServiceRequest
+ */
+export type RemoveConnectorServiceRequest = Message<"knowcel.ingestion.v1.RemoveConnectorServiceRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.RemoveConnectorServiceRequest.
+ * Use `create(RemoveConnectorServiceRequestSchema)` to create a new message.
+ */
+export const RemoveConnectorServiceRequestSchema: GenMessage<RemoveConnectorServiceRequest> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 34);
+
+/**
+ * @generated from message knowcel.ingestion.v1.RemoveConnectorServiceResponse
+ */
+export type RemoveConnectorServiceResponse = Message<"knowcel.ingestion.v1.RemoveConnectorServiceResponse"> & {
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.RemoveConnectorServiceResponse.
+ * Use `create(RemoveConnectorServiceResponseSchema)` to create a new message.
+ */
+export const RemoveConnectorServiceResponseSchema: GenMessage<RemoveConnectorServiceResponse> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 35);
+
+/**
+ * @generated from message knowcel.ingestion.v1.AddConnectorServiceRequest
+ */
+export type AddConnectorServiceRequest = Message<"knowcel.ingestion.v1.AddConnectorServiceRequest"> & {
+  /**
+   * @generated from field: string url = 1;
+   */
+  url: string;
+
+  /**
+   * The bearer secret the service expects, when it checks one. Stored
+   * encrypted and never returned.
+   *
+   * @generated from field: string secret = 2;
+   */
+  secret: string;
+
+  /**
+   * @generated from field: bool allow_http = 3;
+   */
+  allowHttp: boolean;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.AddConnectorServiceRequest.
+ * Use `create(AddConnectorServiceRequestSchema)` to create a new message.
+ */
+export const AddConnectorServiceRequestSchema: GenMessage<AddConnectorServiceRequest> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 36);
+
+/**
+ * @generated from message knowcel.ingestion.v1.AddConnectorServiceResponse
+ */
+export type AddConnectorServiceResponse = Message<"knowcel.ingestion.v1.AddConnectorServiceResponse"> & {
+  /**
+   * @generated from field: knowcel.ingestion.v1.ConnectorService service = 1;
+   */
+  service?: ConnectorService | undefined;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.AddConnectorServiceResponse.
+ * Use `create(AddConnectorServiceResponseSchema)` to create a new message.
+ */
+export const AddConnectorServiceResponseSchema: GenMessage<AddConnectorServiceResponse> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 37);
+
+/**
+ * ConnectorInstance is one configured use of a connector service.
+ *
+ * @generated from message knowcel.ingestion.v1.ConnectorInstance
+ */
+export type ConnectorInstance = Message<"knowcel.ingestion.v1.ConnectorInstance"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string service_id = 2;
+   */
+  serviceId: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+
+  /**
+   * The user who owns the instance.
+   *
+   * @generated from field: string owner_id = 4;
+   */
+  ownerId: string;
+
+  /**
+   * Everyone may read it; otherwise only the members of team_ids.
+   *
+   * @generated from field: bool public = 5;
+   */
+  public: boolean;
+
+  /**
+   * @generated from field: repeated string team_ids = 6;
+   */
+  teamIds: string[];
+
+  /**
+   * Sync its items into documents on a schedule.
+   *
+   * @generated from field: bool sync = 7;
+   */
+  sync: boolean;
+
+  /**
+   * Ask it at question time (see SearchConnectors).
+   *
+   * @generated from field: bool live_search = 8;
+   */
+  liveSearch: boolean;
+
+  /**
+   * @generated from field: int32 interval_seconds = 9;
+   */
+  intervalSeconds: number;
+
+  /**
+   * The settings without the secrets.
+   *
+   * @generated from field: google.protobuf.Struct settings = 10;
+   */
+  settings?: JsonObject | undefined;
+
+  /**
+   * The names of the secret settings that have a value; never the values.
+   *
+   * @generated from field: repeated string secret_keys = 11;
+   */
+  secretKeys: string[];
+
+  /**
+   * @generated from field: google.protobuf.Timestamp create_time = 12;
+   */
+  createTime?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp update_time = 13;
+   */
+  updateTime?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.ConnectorInstance.
+ * Use `create(ConnectorInstanceSchema)` to create a new message.
+ */
+export const ConnectorInstanceSchema: GenMessage<ConnectorInstance> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 38);
+
+/**
+ * ConnectorInstanceSpec is what an administrator sets on an instance.
+ *
+ * @generated from message knowcel.ingestion.v1.ConnectorInstanceSpec
+ */
+export type ConnectorInstanceSpec = Message<"knowcel.ingestion.v1.ConnectorInstanceSpec"> & {
+  /**
+   * Unique, 1 to 64 characters.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: bool public = 2;
+   */
+  public: boolean;
+
+  /**
+   * @generated from field: repeated string team_ids = 3;
+   */
+  teamIds: string[];
+
+  /**
+   * @generated from field: bool sync = 4;
+   */
+  sync: boolean;
+
+  /**
+   * @generated from field: bool live_search = 5;
+   */
+  liveSearch: boolean;
+
+  /**
+   * At least 60 when sync; 0 means 3600.
+   *
+   * @generated from field: int32 interval_seconds = 6;
+   */
+  intervalSeconds: number;
+
+  /**
+   * All settings, secrets included: the service's schema says which are
+   * secret (writeOnly). A secret that is empty or missing on update keeps its
+   * stored value.
+   *
+   * @generated from field: google.protobuf.Struct settings = 7;
+   */
+  settings?: JsonObject | undefined;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.ConnectorInstanceSpec.
+ * Use `create(ConnectorInstanceSpecSchema)` to create a new message.
+ */
+export const ConnectorInstanceSpecSchema: GenMessage<ConnectorInstanceSpec> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 39);
+
+/**
+ * @generated from message knowcel.ingestion.v1.ListConnectorInstancesRequest
+ */
+export type ListConnectorInstancesRequest = Message<"knowcel.ingestion.v1.ListConnectorInstancesRequest"> & {
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.ListConnectorInstancesRequest.
+ * Use `create(ListConnectorInstancesRequestSchema)` to create a new message.
+ */
+export const ListConnectorInstancesRequestSchema: GenMessage<ListConnectorInstancesRequest> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 40);
+
+/**
+ * @generated from message knowcel.ingestion.v1.ListConnectorInstancesResponse
+ */
+export type ListConnectorInstancesResponse = Message<"knowcel.ingestion.v1.ListConnectorInstancesResponse"> & {
+  /**
+   * @generated from field: repeated knowcel.ingestion.v1.ConnectorInstance instances = 1;
+   */
+  instances: ConnectorInstance[];
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.ListConnectorInstancesResponse.
+ * Use `create(ListConnectorInstancesResponseSchema)` to create a new message.
+ */
+export const ListConnectorInstancesResponseSchema: GenMessage<ListConnectorInstancesResponse> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 41);
+
+/**
+ * @generated from message knowcel.ingestion.v1.CreateConnectorInstanceRequest
+ */
+export type CreateConnectorInstanceRequest = Message<"knowcel.ingestion.v1.CreateConnectorInstanceRequest"> & {
+  /**
+   * @generated from field: string service_id = 1;
+   */
+  serviceId: string;
+
+  /**
+   * @generated from field: knowcel.ingestion.v1.ConnectorInstanceSpec spec = 2;
+   */
+  spec?: ConnectorInstanceSpec | undefined;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.CreateConnectorInstanceRequest.
+ * Use `create(CreateConnectorInstanceRequestSchema)` to create a new message.
+ */
+export const CreateConnectorInstanceRequestSchema: GenMessage<CreateConnectorInstanceRequest> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 42);
+
+/**
+ * @generated from message knowcel.ingestion.v1.CreateConnectorInstanceResponse
+ */
+export type CreateConnectorInstanceResponse = Message<"knowcel.ingestion.v1.CreateConnectorInstanceResponse"> & {
+  /**
+   * @generated from field: knowcel.ingestion.v1.ConnectorInstance instance = 1;
+   */
+  instance?: ConnectorInstance | undefined;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.CreateConnectorInstanceResponse.
+ * Use `create(CreateConnectorInstanceResponseSchema)` to create a new message.
+ */
+export const CreateConnectorInstanceResponseSchema: GenMessage<CreateConnectorInstanceResponse> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 43);
+
+/**
+ * @generated from message knowcel.ingestion.v1.UpdateConnectorInstanceRequest
+ */
+export type UpdateConnectorInstanceRequest = Message<"knowcel.ingestion.v1.UpdateConnectorInstanceRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: knowcel.ingestion.v1.ConnectorInstanceSpec spec = 2;
+   */
+  spec?: ConnectorInstanceSpec | undefined;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.UpdateConnectorInstanceRequest.
+ * Use `create(UpdateConnectorInstanceRequestSchema)` to create a new message.
+ */
+export const UpdateConnectorInstanceRequestSchema: GenMessage<UpdateConnectorInstanceRequest> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 44);
+
+/**
+ * @generated from message knowcel.ingestion.v1.UpdateConnectorInstanceResponse
+ */
+export type UpdateConnectorInstanceResponse = Message<"knowcel.ingestion.v1.UpdateConnectorInstanceResponse"> & {
+  /**
+   * @generated from field: knowcel.ingestion.v1.ConnectorInstance instance = 1;
+   */
+  instance?: ConnectorInstance | undefined;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.UpdateConnectorInstanceResponse.
+ * Use `create(UpdateConnectorInstanceResponseSchema)` to create a new message.
+ */
+export const UpdateConnectorInstanceResponseSchema: GenMessage<UpdateConnectorInstanceResponse> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 45);
+
+/**
+ * @generated from message knowcel.ingestion.v1.DeleteConnectorInstanceRequest
+ */
+export type DeleteConnectorInstanceRequest = Message<"knowcel.ingestion.v1.DeleteConnectorInstanceRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.DeleteConnectorInstanceRequest.
+ * Use `create(DeleteConnectorInstanceRequestSchema)` to create a new message.
+ */
+export const DeleteConnectorInstanceRequestSchema: GenMessage<DeleteConnectorInstanceRequest> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 46);
+
+/**
+ * @generated from message knowcel.ingestion.v1.DeleteConnectorInstanceResponse
+ */
+export type DeleteConnectorInstanceResponse = Message<"knowcel.ingestion.v1.DeleteConnectorInstanceResponse"> & {
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.DeleteConnectorInstanceResponse.
+ * Use `create(DeleteConnectorInstanceResponseSchema)` to create a new message.
+ */
+export const DeleteConnectorInstanceResponseSchema: GenMessage<DeleteConnectorInstanceResponse> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 47);
+
+/**
+ * @generated from message knowcel.ingestion.v1.TestConnectorInstanceRequest
+ */
+export type TestConnectorInstanceRequest = Message<"knowcel.ingestion.v1.TestConnectorInstanceRequest"> & {
+  /**
+   * The service to test against; or, to test the settings of an existing
+   * instance (its stored secrets fill those left out), its id.
+   *
+   * @generated from field: string service_id = 1;
+   */
+  serviceId: string;
+
+  /**
+   * @generated from field: string instance_id = 2;
+   */
+  instanceId: string;
+
+  /**
+   * @generated from field: google.protobuf.Struct settings = 3;
+   */
+  settings?: JsonObject | undefined;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.TestConnectorInstanceRequest.
+ * Use `create(TestConnectorInstanceRequestSchema)` to create a new message.
+ */
+export const TestConnectorInstanceRequestSchema: GenMessage<TestConnectorInstanceRequest> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 48);
+
+/**
+ * @generated from message knowcel.ingestion.v1.TestConnectorInstanceResponse
+ */
+export type TestConnectorInstanceResponse = Message<"knowcel.ingestion.v1.TestConnectorInstanceResponse"> & {
+  /**
+   * @generated from field: bool ok = 1;
+   */
+  ok: boolean;
+
+  /**
+   * Why the test failed, per setting where the service names one; empty when ok.
+   *
+   * @generated from field: repeated knowcel.ingestion.v1.SettingProblem problems = 2;
+   */
+  problems: SettingProblem[];
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.TestConnectorInstanceResponse.
+ * Use `create(TestConnectorInstanceResponseSchema)` to create a new message.
+ */
+export const TestConnectorInstanceResponseSchema: GenMessage<TestConnectorInstanceResponse> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 49);
+
+/**
+ * @generated from message knowcel.ingestion.v1.SettingProblem
+ */
+export type SettingProblem = Message<"knowcel.ingestion.v1.SettingProblem"> & {
+  /**
+   * The setting to fix; empty for the instance as a whole or the service.
+   *
+   * @generated from field: string setting = 1;
+   */
+  setting: string;
+
+  /**
+   * @generated from field: string message = 2;
+   */
+  message: string;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.SettingProblem.
+ * Use `create(SettingProblemSchema)` to create a new message.
+ */
+export const SettingProblemSchema: GenMessage<SettingProblem> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 50);
+
+/**
+ * @generated from message knowcel.ingestion.v1.ListManagedConnectorsRequest
+ */
+export type ListManagedConnectorsRequest = Message<"knowcel.ingestion.v1.ListManagedConnectorsRequest"> & {
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.ListManagedConnectorsRequest.
+ * Use `create(ListManagedConnectorsRequestSchema)` to create a new message.
+ */
+export const ListManagedConnectorsRequestSchema: GenMessage<ListManagedConnectorsRequest> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 51);
+
+/**
+ * @generated from message knowcel.ingestion.v1.ListManagedConnectorsResponse
+ */
+export type ListManagedConnectorsResponse = Message<"knowcel.ingestion.v1.ListManagedConnectorsResponse"> & {
+  /**
+   * @generated from field: repeated knowcel.ingestion.v1.ManagedConnector connectors = 1;
+   */
+  connectors: ManagedConnector[];
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.ListManagedConnectorsResponse.
+ * Use `create(ListManagedConnectorsResponseSchema)` to create a new message.
+ */
+export const ListManagedConnectorsResponseSchema: GenMessage<ListManagedConnectorsResponse> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 52);
+
+/**
+ * ManagedConnector is an instance with everything the runtime needs to call
+ * its service. It carries secrets: only ListManagedConnectors returns it.
+ *
+ * @generated from message knowcel.ingestion.v1.ManagedConnector
+ */
+export type ManagedConnector = Message<"knowcel.ingestion.v1.ManagedConnector"> & {
+  /**
+   * @generated from field: knowcel.ingestion.v1.ConnectorInstance instance = 1;
+   */
+  instance?: ConnectorInstance | undefined;
+
+  /**
+   * @generated from field: string service_url = 2;
+   */
+  serviceUrl: string;
+
+  /**
+   * The bearer secret for the service; empty when it takes none.
+   *
+   * @generated from field: string service_secret = 3;
+   */
+  serviceSecret: string;
+
+  /**
+   * The instance's settings with the secrets in them.
+   *
+   * @generated from field: google.protobuf.Struct settings = 4;
+   */
+  settings?: JsonObject | undefined;
+};
+
+/**
+ * Describes the message knowcel.ingestion.v1.ManagedConnector.
+ * Use `create(ManagedConnectorSchema)` to create a new message.
+ */
+export const ManagedConnectorSchema: GenMessage<ManagedConnector> = /*@__PURE__*/
+  messageDesc(file_knowcel_ingestion_v1_ingestion, 53);
+
+/**
  * Access says who can read a document, as in the document module.
  *
  * @generated from enum knowcel.ingestion.v1.Access
@@ -878,6 +1679,41 @@ export const ConnectorHealthSchema: GenEnum<ConnectorHealth> = /*@__PURE__*/
   enumDesc(file_knowcel_ingestion_v1_ingestion, 3);
 
 /**
+ * ConnectorServiceStatus is where a connector service is in its registration.
+ *
+ * @generated from enum knowcel.ingestion.v1.ConnectorServiceStatus
+ */
+export enum ConnectorServiceStatus {
+  /**
+   * @generated from enum value: CONNECTOR_SERVICE_STATUS_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Registered itself and waits for an administrator.
+   *
+   * @generated from enum value: CONNECTOR_SERVICE_STATUS_PENDING = 1;
+   */
+  PENDING = 1,
+
+  /**
+   * @generated from enum value: CONNECTOR_SERVICE_STATUS_APPROVED = 2;
+   */
+  APPROVED = 2,
+
+  /**
+   * @generated from enum value: CONNECTOR_SERVICE_STATUS_REJECTED = 3;
+   */
+  REJECTED = 3,
+}
+
+/**
+ * Describes the enum knowcel.ingestion.v1.ConnectorServiceStatus.
+ */
+export const ConnectorServiceStatusSchema: GenEnum<ConnectorServiceStatus> = /*@__PURE__*/
+  enumDesc(file_knowcel_ingestion_v1_ingestion, 4);
+
+/**
  * IngestionService accepts new content and tracks it through processing
  * (extraction, chunking, embedding).
  *
@@ -1005,6 +1841,154 @@ export const IngestionService: GenService<{
     methodKind: "unary";
     input: typeof SearchConnectorsRequestSchema;
     output: typeof SearchConnectorsResponseSchema;
+  },
+  /**
+   * CreateRegistrationToken issues a single-use token a connector service
+   * presents to POST /v1/register (docs/operations/connectors.md). The token
+   * is returned once and stored hashed. Platform admins only, as are the
+   * other registry RPCs below.
+   *
+   * @generated from rpc knowcel.ingestion.v1.IngestionService.CreateRegistrationToken
+   */
+  createRegistrationToken: {
+    methodKind: "unary";
+    input: typeof CreateRegistrationTokenRequestSchema;
+    output: typeof CreateRegistrationTokenResponseSchema;
+  },
+  /**
+   * RevokeRegistrationToken makes an unused token unusable (NOT_FOUND when
+   * none has the id).
+   *
+   * @generated from rpc knowcel.ingestion.v1.IngestionService.RevokeRegistrationToken
+   */
+  revokeRegistrationToken: {
+    methodKind: "unary";
+    input: typeof RevokeRegistrationTokenRequestSchema;
+    output: typeof RevokeRegistrationTokenResponseSchema;
+  },
+  /**
+   * ListConnectorServices returns the registered and added connector services,
+   * pending ones first.
+   *
+   * @generated from rpc knowcel.ingestion.v1.IngestionService.ListConnectorServices
+   */
+  listConnectorServices: {
+    methodKind: "unary";
+    input: typeof ListConnectorServicesRequestSchema;
+    output: typeof ListConnectorServicesResponseSchema;
+  },
+  /**
+   * ApproveConnectorService accepts a pending service. It then gets a secret
+   * for Knowcelium's calls, which it receives with its next heartbeat. A
+   * service whose address is http needs allow_http; link-local and metadata
+   * addresses are always refused.
+   *
+   * @generated from rpc knowcel.ingestion.v1.IngestionService.ApproveConnectorService
+   */
+  approveConnectorService: {
+    methodKind: "unary";
+    input: typeof ApproveConnectorServiceRequestSchema;
+    output: typeof ApproveConnectorServiceResponseSchema;
+  },
+  /**
+   * RejectConnectorService refuses a pending service; it can register again
+   * with a new token after it was removed.
+   *
+   * @generated from rpc knowcel.ingestion.v1.IngestionService.RejectConnectorService
+   */
+  rejectConnectorService: {
+    methodKind: "unary";
+    input: typeof RejectConnectorServiceRequestSchema;
+    output: typeof RejectConnectorServiceResponseSchema;
+  },
+  /**
+   * RemoveConnectorService forgets a service and deletes its instances.
+   *
+   * @generated from rpc knowcel.ingestion.v1.IngestionService.RemoveConnectorService
+   */
+  removeConnectorService: {
+    methodKind: "unary";
+    input: typeof RemoveConnectorServiceRequestSchema;
+    output: typeof RemoveConnectorServiceResponseSchema;
+  },
+  /**
+   * AddConnectorService adds a service by its URL: Knowcelium fetches its
+   * /v1/info (with the secret, when given) and the service is approved at once.
+   * INVALID_ARGUMENT with a field violation when the URL is refused or the
+   * service does not answer as a connector service.
+   *
+   * @generated from rpc knowcel.ingestion.v1.IngestionService.AddConnectorService
+   */
+  addConnectorService: {
+    methodKind: "unary";
+    input: typeof AddConnectorServiceRequestSchema;
+    output: typeof AddConnectorServiceResponseSchema;
+  },
+  /**
+   * ListConnectorInstances returns the configured instances, without secrets.
+   *
+   * @generated from rpc knowcel.ingestion.v1.IngestionService.ListConnectorInstances
+   */
+  listConnectorInstances: {
+    methodKind: "unary";
+    input: typeof ListConnectorInstancesRequestSchema;
+    output: typeof ListConnectorInstancesResponseSchema;
+  },
+  /**
+   * CreateConnectorInstance configures an instance of an approved service.
+   * The settings are validated against the service's settings schema (a
+   * violation per setting); properties the schema marks writeOnly are stored
+   * encrypted and never returned.
+   *
+   * @generated from rpc knowcel.ingestion.v1.IngestionService.CreateConnectorInstance
+   */
+  createConnectorInstance: {
+    methodKind: "unary";
+    input: typeof CreateConnectorInstanceRequestSchema;
+    output: typeof CreateConnectorInstanceResponseSchema;
+  },
+  /**
+   * UpdateConnectorInstance changes an instance. Settings replace the stored
+   * ones; a secret left out keeps its stored value.
+   *
+   * @generated from rpc knowcel.ingestion.v1.IngestionService.UpdateConnectorInstance
+   */
+  updateConnectorInstance: {
+    methodKind: "unary";
+    input: typeof UpdateConnectorInstanceRequestSchema;
+    output: typeof UpdateConnectorInstanceResponseSchema;
+  },
+  /**
+   * @generated from rpc knowcel.ingestion.v1.IngestionService.DeleteConnectorInstance
+   */
+  deleteConnectorInstance: {
+    methodKind: "unary";
+    input: typeof DeleteConnectorInstanceRequestSchema;
+    output: typeof DeleteConnectorInstanceResponseSchema;
+  },
+  /**
+   * TestConnectorInstance asks the service to validate settings, without
+   * storing anything. A failed test is a normal answer (ok = false) whose
+   * problems name what to fix.
+   *
+   * @generated from rpc knowcel.ingestion.v1.IngestionService.TestConnectorInstance
+   */
+  testConnectorInstance: {
+    methodKind: "unary";
+    input: typeof TestConnectorInstanceRequestSchema;
+    output: typeof TestConnectorInstanceResponseSchema;
+  },
+  /**
+   * ListManagedConnectors returns the approved services' instances with their
+   * decrypted secrets and the service secret, for the connector runtime
+   * (the ingestion worker). Not routed to browsers.
+   *
+   * @generated from rpc knowcel.ingestion.v1.IngestionService.ListManagedConnectors
+   */
+  listManagedConnectors: {
+    methodKind: "unary";
+    input: typeof ListManagedConnectorsRequestSchema;
+    output: typeof ListManagedConnectorsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_knowcel_ingestion_v1_ingestion, 0);

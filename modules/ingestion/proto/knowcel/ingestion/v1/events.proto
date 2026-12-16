@@ -153,3 +153,14 @@ message ConnectorSearchReply {
   // Every connector that was asked, by name, answering or not.
   repeated string searched_connectors = 3;
 }
+
+// Subject: knowcel.ingestion.connectors_changed
+// Published when a connector service or instance was added, changed or
+// removed, so that the connector runtime reloads ListManagedConnectors. It
+// names what changed and carries no settings or secrets.
+message ConnectorsChanged {
+  // The ids of the changed services and instances.
+  repeated string service_ids = 1;
+  repeated string instance_ids = 2;
+  google.protobuf.Timestamp time = 3;
+}

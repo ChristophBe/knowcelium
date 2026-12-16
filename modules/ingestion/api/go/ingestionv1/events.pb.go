@@ -872,6 +872,71 @@ func (x *ConnectorSearchReply) GetSearchedConnectors() []string {
 	return nil
 }
 
+// Subject: knowcel.ingestion.connectors_changed
+// Published when a connector service or instance was added, changed or
+// removed, so that the connector runtime reloads ListManagedConnectors. It
+// names what changed and carries no settings or secrets.
+type ConnectorsChanged struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The ids of the changed services and instances.
+	ServiceIds    []string               `protobuf:"bytes,1,rep,name=service_ids,json=serviceIds,proto3" json:"service_ids,omitempty"`
+	InstanceIds   []string               `protobuf:"bytes,2,rep,name=instance_ids,json=instanceIds,proto3" json:"instance_ids,omitempty"`
+	Time          *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=time,proto3" json:"time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConnectorsChanged) Reset() {
+	*x = ConnectorsChanged{}
+	mi := &file_knowcel_ingestion_v1_events_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectorsChanged) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectorsChanged) ProtoMessage() {}
+
+func (x *ConnectorsChanged) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_events_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectorsChanged.ProtoReflect.Descriptor instead.
+func (*ConnectorsChanged) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_events_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ConnectorsChanged) GetServiceIds() []string {
+	if x != nil {
+		return x.ServiceIds
+	}
+	return nil
+}
+
+func (x *ConnectorsChanged) GetInstanceIds() []string {
+	if x != nil {
+		return x.InstanceIds
+	}
+	return nil
+}
+
+func (x *ConnectorsChanged) GetTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Time
+	}
+	return nil
+}
+
 var File_knowcel_ingestion_v1_events_proto protoreflect.FileDescriptor
 
 const file_knowcel_ingestion_v1_events_proto_rawDesc = "" +
@@ -945,7 +1010,12 @@ const file_knowcel_ingestion_v1_events_proto_rawDesc = "" +
 	"\x14ConnectorSearchReply\x12B\n" +
 	"\bsnippets\x18\x01 \x03(\v2&.knowcel.ingestion.v1.ConnectorSnippetR\bsnippets\x125\n" +
 	"\x16unavailable_connectors\x18\x02 \x03(\tR\x15unavailableConnectors\x12/\n" +
-	"\x13searched_connectors\x18\x03 \x03(\tR\x12searchedConnectors*z\n" +
+	"\x13searched_connectors\x18\x03 \x03(\tR\x12searchedConnectors\"\x87\x01\n" +
+	"\x11ConnectorsChanged\x12\x1f\n" +
+	"\vservice_ids\x18\x01 \x03(\tR\n" +
+	"serviceIds\x12!\n" +
+	"\finstance_ids\x18\x02 \x03(\tR\vinstanceIds\x12.\n" +
+	"\x04time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x04time*z\n" +
 	"\vSyncOutcome\x12\x1c\n" +
 	"\x18SYNC_OUTCOME_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16SYNC_OUTCOME_SUCCEEDED\x10\x01\x12\x18\n" +
@@ -965,7 +1035,7 @@ func file_knowcel_ingestion_v1_events_proto_rawDescGZIP() []byte {
 }
 
 var file_knowcel_ingestion_v1_events_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_knowcel_ingestion_v1_events_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_knowcel_ingestion_v1_events_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_knowcel_ingestion_v1_events_proto_goTypes = []any{
 	(SyncOutcome)(0),               // 0: knowcel.ingestion.v1.SyncOutcome
 	(*DocumentUploaded)(nil),       // 1: knowcel.ingestion.v1.DocumentUploaded
@@ -978,23 +1048,25 @@ var file_knowcel_ingestion_v1_events_proto_goTypes = []any{
 	(*ConnectorsConfigured)(nil),   // 8: knowcel.ingestion.v1.ConnectorsConfigured
 	(*ConnectorSearchRequest)(nil), // 9: knowcel.ingestion.v1.ConnectorSearchRequest
 	(*ConnectorSearchReply)(nil),   // 10: knowcel.ingestion.v1.ConnectorSearchReply
-	(JobStage)(0),                  // 11: knowcel.ingestion.v1.JobStage
-	(*timestamppb.Timestamp)(nil),  // 12: google.protobuf.Timestamp
-	(*ConnectorSnippet)(nil),       // 13: knowcel.ingestion.v1.ConnectorSnippet
+	(*ConnectorsChanged)(nil),      // 11: knowcel.ingestion.v1.ConnectorsChanged
+	(JobStage)(0),                  // 12: knowcel.ingestion.v1.JobStage
+	(*timestamppb.Timestamp)(nil),  // 13: google.protobuf.Timestamp
+	(*ConnectorSnippet)(nil),       // 14: knowcel.ingestion.v1.ConnectorSnippet
 }
 var file_knowcel_ingestion_v1_events_proto_depIdxs = []int32{
-	11, // 0: knowcel.ingestion.v1.ProcessingProgress.stage:type_name -> knowcel.ingestion.v1.JobStage
+	12, // 0: knowcel.ingestion.v1.ProcessingProgress.stage:type_name -> knowcel.ingestion.v1.JobStage
 	0,  // 1: knowcel.ingestion.v1.ConnectorSynced.outcome:type_name -> knowcel.ingestion.v1.SyncOutcome
-	12, // 2: knowcel.ingestion.v1.ConnectorSynced.start_time:type_name -> google.protobuf.Timestamp
-	12, // 3: knowcel.ingestion.v1.ConnectorSynced.end_time:type_name -> google.protobuf.Timestamp
+	13, // 2: knowcel.ingestion.v1.ConnectorSynced.start_time:type_name -> google.protobuf.Timestamp
+	13, // 3: knowcel.ingestion.v1.ConnectorSynced.end_time:type_name -> google.protobuf.Timestamp
 	7,  // 4: knowcel.ingestion.v1.ConnectorsConfigured.connectors:type_name -> knowcel.ingestion.v1.ConnectorConfig
-	12, // 5: knowcel.ingestion.v1.ConnectorsConfigured.time:type_name -> google.protobuf.Timestamp
-	13, // 6: knowcel.ingestion.v1.ConnectorSearchReply.snippets:type_name -> knowcel.ingestion.v1.ConnectorSnippet
-	7,  // [7:7] is the sub-list for method output_type
-	7,  // [7:7] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	13, // 5: knowcel.ingestion.v1.ConnectorsConfigured.time:type_name -> google.protobuf.Timestamp
+	14, // 6: knowcel.ingestion.v1.ConnectorSearchReply.snippets:type_name -> knowcel.ingestion.v1.ConnectorSnippet
+	13, // 7: knowcel.ingestion.v1.ConnectorsChanged.time:type_name -> google.protobuf.Timestamp
+	8,  // [8:8] is the sub-list for method output_type
+	8,  // [8:8] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_knowcel_ingestion_v1_events_proto_init() }
@@ -1010,7 +1082,7 @@ func file_knowcel_ingestion_v1_events_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_knowcel_ingestion_v1_events_proto_rawDesc), len(file_knowcel_ingestion_v1_events_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   10,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
