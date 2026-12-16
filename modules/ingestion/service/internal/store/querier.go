@@ -6,6 +6,8 @@ package store
 
 import (
 	"context"
+
+	"github.com/google/uuid"
 )
 
 type Querier interface {
@@ -20,26 +22,48 @@ type Querier interface {
 	// unless a run reported since (the events can arrive again or late). An entry
 	// that was invalid (no kind, failed) and is valid now starts over unknown.
 	ConfigureConnector(ctx context.Context, arg ConfigureConnectorParams) error
+	// ConsumeRegistrationToken marks a token used when it exists, is not expired,
+	// revoked or used: one atomic statement, so a token registers at most once.
+	// No row means the token is refused.
+	ConsumeRegistrationToken(ctx context.Context, tokenHash []byte) (IngestionRegistrationToken, error)
 	// CountJobsByStatus counts all jobs per status, for the kb_ingestion_jobs
 	// metric (docs/metrics.md).
 	CountJobsByStatus(ctx context.Context) ([]CountJobsByStatusRow, error)
+	CreateConnectorInstance(ctx context.Context, arg CreateConnectorInstanceParams) (IngestionConnectorInstance, error)
+	CreateConnectorService(ctx context.Context, arg CreateConnectorServiceParams) (IngestionConnectorService, error)
 	// Queries taking an owner_id act for that user and find only their jobs. The
 	// others apply the worker's events, which carry no user, and act on any job.
 	CreateJob(ctx context.Context, arg CreateJobParams) (IngestionJob, error)
+	// The registry of connector services, instances and registration tokens. The
+	// server decides who may call; no query takes a user except to record who
+	// created a row.
+	CreateRegistrationToken(ctx context.Context, arg CreateRegistrationTokenParams) (IngestionRegistrationToken, error)
+	DeleteConnectorInstance(ctx context.Context, id uuid.UUID) (int64, error)
+	DeleteConnectorService(ctx context.Context, id uuid.UUID) (int64, error)
 	// DeleteConnectorsExcept forgets the connectors the worker no longer lists.
 	DeleteConnectorsExcept(ctx context.Context, names []string) error
+	GetConnectorInstance(ctx context.Context, id uuid.UUID) (IngestionConnectorInstance, error)
+	GetConnectorService(ctx context.Context, id uuid.UUID) (IngestionConnectorService, error)
+	GetConnectorServiceByToken(ctx context.Context, tokenHash []byte) (IngestionConnectorService, error)
 	GetConnectorStatus(ctx context.Context, name string) (IngestionConnectorStatus, error)
 	// GetDocumentJob returns the owner's job of a document: the latest, should
 	// there be more than one.
 	GetDocumentJob(ctx context.Context, arg GetDocumentJobParams) (IngestionJob, error)
 	GetJob(ctx context.Context, arg GetJobParams) (IngestionJob, error)
+	ListConnectorInstances(ctx context.Context) ([]IngestionConnectorInstance, error)
+	// Pending services first, then by title.
+	ListConnectorServices(ctx context.Context) ([]IngestionConnectorService, error)
 	// Connector status: what the worker reported about each connector. No query
 	// takes a user; the server decides who may read it.
 	ListConnectorStatuses(ctx context.Context) ([]IngestionConnectorStatus, error)
+	ListInstancesOfApprovedServices(ctx context.Context) ([]IngestionConnectorInstance, error)
 	// ListJobs is keyset-paginated: a page continues after the (created_at, id) of
 	// the last row of the previous one (both after_* NULL for the first page), so
 	// rows inserted meanwhile never shift it. It walks the owner's index.
 	ListJobs(ctx context.Context, arg ListJobsParams) ([]IngestionJob, error)
+	// RecordConnectorServiceInfo stores what /v1/info said, on a heartbeat or when
+	// the service is seen again.
+	RecordConnectorServiceInfo(ctx context.Context, arg RecordConnectorServiceInfoParams) (IngestionConnectorService, error)
 	// RecordConnectorSync stores the outcome of a sync run, with the connector's
 	// configuration when the report has one (a kind). A report that ended before
 	// the stored one is stale (events can arrive out of order) and changes
@@ -61,6 +85,12 @@ type Querier interface {
 	// FAILED=5) waits for the new file (PENDING_UPLOAD) as a new run, with its
 	// name and type, clearing the result of the previous run.
 	RestartJob(ctx context.Context, arg RestartJobParams) (IngestionJob, error)
+	// RevokeRegistrationToken revokes an unused token; no row when it is unknown or used.
+	RevokeRegistrationToken(ctx context.Context, id uuid.UUID) (uuid.UUID, error)
+	// SetConnectorServiceStatus approves or rejects a service. Approving stores the
+	// secret for calls to it (encrypted).
+	SetConnectorServiceStatus(ctx context.Context, arg SetConnectorServiceStatusParams) (IngestionConnectorService, error)
+	UpdateConnectorInstance(ctx context.Context, arg UpdateConnectorInstanceParams) (IngestionConnectorInstance, error)
 }
 
 var _ Querier = (*Queries)(nil)

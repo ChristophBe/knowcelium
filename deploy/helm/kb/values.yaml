@@ -181,7 +181,7 @@ components:
     resources:
       requests: { cpu: 10m, memory: 32Mi }
       limits: { memory: 256Mi }
-  # ingestion-service (ingestion module, go, gRPC :9002, metrics :9102; uses postgres, nats)
+  # ingestion-service (ingestion module, go, gRPC :9002, http :9202, metrics :9102; uses postgres, nats)
   ingestion-service:
     enabled: true
     replicas: 1

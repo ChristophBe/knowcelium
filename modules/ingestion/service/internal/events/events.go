@@ -13,6 +13,7 @@ import (
 	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	documentv1 "github.com/ChristophBe/knowcelium/modules/document/api/go/documentv1"
 	ingestionv1 "github.com/ChristophBe/knowcelium/modules/ingestion/api/go/ingestionv1"
@@ -32,6 +33,7 @@ const (
 
 	SubjectConnectorSynced      = "knowcel.ingestion.connector_synced"
 	SubjectConnectorsConfigured = "knowcel.ingestion.connectors_configured"
+	SubjectConnectorsChanged    = "knowcel.ingestion.connectors_changed"
 	connectorsConsumerName      = "ingestion-service-connectors"
 
 	consumerName = "ingestion-service"
@@ -70,6 +72,14 @@ func (j *JetStream) Publish(ctx context.Context, subject string, msg proto.Messa
 type Publisher struct{ sender Sender }
 
 func NewPublisher(sender Sender) *Publisher { return &Publisher{sender: sender} }
+
+// ConnectorsChanged tells the connector runtime that services or instances
+// changed. It names ids only: settings and secrets never enter an event.
+func (p *Publisher) ConnectorsChanged(ctx context.Context, serviceIDs, instanceIDs []string) error {
+	return p.sender.Publish(ctx, SubjectConnectorsChanged, &ingestionv1.ConnectorsChanged{
+		ServiceIds: serviceIDs, InstanceIds: instanceIDs, Time: timestamppb.Now(),
+	}, uuid.NewString())
+}
 
 func (p *Publisher) PublishUploaded(ctx context.Context, job app.Job) error {
 	teamIDs := make([]string, 0, len(job.TeamIDs))

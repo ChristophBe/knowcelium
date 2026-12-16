@@ -19,16 +19,29 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	IngestionService_CreateUpload_FullMethodName     = "/knowcel.ingestion.v1.IngestionService/CreateUpload"
-	IngestionService_CompleteUpload_FullMethodName   = "/knowcel.ingestion.v1.IngestionService/CompleteUpload"
-	IngestionService_ReplaceUpload_FullMethodName    = "/knowcel.ingestion.v1.IngestionService/ReplaceUpload"
-	IngestionService_GetJob_FullMethodName           = "/knowcel.ingestion.v1.IngestionService/GetJob"
-	IngestionService_ListJobs_FullMethodName         = "/knowcel.ingestion.v1.IngestionService/ListJobs"
-	IngestionService_WatchJob_FullMethodName         = "/knowcel.ingestion.v1.IngestionService/WatchJob"
-	IngestionService_ReprocessJob_FullMethodName     = "/knowcel.ingestion.v1.IngestionService/ReprocessJob"
-	IngestionService_ListConnectors_FullMethodName   = "/knowcel.ingestion.v1.IngestionService/ListConnectors"
-	IngestionService_GetConnector_FullMethodName     = "/knowcel.ingestion.v1.IngestionService/GetConnector"
-	IngestionService_SearchConnectors_FullMethodName = "/knowcel.ingestion.v1.IngestionService/SearchConnectors"
+	IngestionService_CreateUpload_FullMethodName            = "/knowcel.ingestion.v1.IngestionService/CreateUpload"
+	IngestionService_CompleteUpload_FullMethodName          = "/knowcel.ingestion.v1.IngestionService/CompleteUpload"
+	IngestionService_ReplaceUpload_FullMethodName           = "/knowcel.ingestion.v1.IngestionService/ReplaceUpload"
+	IngestionService_GetJob_FullMethodName                  = "/knowcel.ingestion.v1.IngestionService/GetJob"
+	IngestionService_ListJobs_FullMethodName                = "/knowcel.ingestion.v1.IngestionService/ListJobs"
+	IngestionService_WatchJob_FullMethodName                = "/knowcel.ingestion.v1.IngestionService/WatchJob"
+	IngestionService_ReprocessJob_FullMethodName            = "/knowcel.ingestion.v1.IngestionService/ReprocessJob"
+	IngestionService_ListConnectors_FullMethodName          = "/knowcel.ingestion.v1.IngestionService/ListConnectors"
+	IngestionService_GetConnector_FullMethodName            = "/knowcel.ingestion.v1.IngestionService/GetConnector"
+	IngestionService_SearchConnectors_FullMethodName        = "/knowcel.ingestion.v1.IngestionService/SearchConnectors"
+	IngestionService_CreateRegistrationToken_FullMethodName = "/knowcel.ingestion.v1.IngestionService/CreateRegistrationToken"
+	IngestionService_RevokeRegistrationToken_FullMethodName = "/knowcel.ingestion.v1.IngestionService/RevokeRegistrationToken"
+	IngestionService_ListConnectorServices_FullMethodName   = "/knowcel.ingestion.v1.IngestionService/ListConnectorServices"
+	IngestionService_ApproveConnectorService_FullMethodName = "/knowcel.ingestion.v1.IngestionService/ApproveConnectorService"
+	IngestionService_RejectConnectorService_FullMethodName  = "/knowcel.ingestion.v1.IngestionService/RejectConnectorService"
+	IngestionService_RemoveConnectorService_FullMethodName  = "/knowcel.ingestion.v1.IngestionService/RemoveConnectorService"
+	IngestionService_AddConnectorService_FullMethodName     = "/knowcel.ingestion.v1.IngestionService/AddConnectorService"
+	IngestionService_ListConnectorInstances_FullMethodName  = "/knowcel.ingestion.v1.IngestionService/ListConnectorInstances"
+	IngestionService_CreateConnectorInstance_FullMethodName = "/knowcel.ingestion.v1.IngestionService/CreateConnectorInstance"
+	IngestionService_UpdateConnectorInstance_FullMethodName = "/knowcel.ingestion.v1.IngestionService/UpdateConnectorInstance"
+	IngestionService_DeleteConnectorInstance_FullMethodName = "/knowcel.ingestion.v1.IngestionService/DeleteConnectorInstance"
+	IngestionService_TestConnectorInstance_FullMethodName   = "/knowcel.ingestion.v1.IngestionService/TestConnectorInstance"
+	IngestionService_ListManagedConnectors_FullMethodName   = "/knowcel.ingestion.v1.IngestionService/ListManagedConnectors"
 )
 
 // IngestionServiceClient is the client API for IngestionService service.
@@ -82,6 +95,51 @@ type IngestionServiceClient interface {
 	// the connector runtime (the ingestion worker) is not running, which callers
 	// treat as "no connector snippets".
 	SearchConnectors(ctx context.Context, in *SearchConnectorsRequest, opts ...grpc.CallOption) (*SearchConnectorsResponse, error)
+	// CreateRegistrationToken issues a single-use token a connector service
+	// presents to POST /v1/register (docs/operations/connectors.md). The token
+	// is returned once and stored hashed. Platform admins only, as are the
+	// other registry RPCs below.
+	CreateRegistrationToken(ctx context.Context, in *CreateRegistrationTokenRequest, opts ...grpc.CallOption) (*CreateRegistrationTokenResponse, error)
+	// RevokeRegistrationToken makes an unused token unusable (NOT_FOUND when
+	// none has the id).
+	RevokeRegistrationToken(ctx context.Context, in *RevokeRegistrationTokenRequest, opts ...grpc.CallOption) (*RevokeRegistrationTokenResponse, error)
+	// ListConnectorServices returns the registered and added connector services,
+	// pending ones first.
+	ListConnectorServices(ctx context.Context, in *ListConnectorServicesRequest, opts ...grpc.CallOption) (*ListConnectorServicesResponse, error)
+	// ApproveConnectorService accepts a pending service. It then gets a secret
+	// for Knowcelium's calls, which it receives with its next heartbeat. A
+	// service whose address is http needs allow_http; link-local and metadata
+	// addresses are always refused.
+	ApproveConnectorService(ctx context.Context, in *ApproveConnectorServiceRequest, opts ...grpc.CallOption) (*ApproveConnectorServiceResponse, error)
+	// RejectConnectorService refuses a pending service; it can register again
+	// with a new token after it was removed.
+	RejectConnectorService(ctx context.Context, in *RejectConnectorServiceRequest, opts ...grpc.CallOption) (*RejectConnectorServiceResponse, error)
+	// RemoveConnectorService forgets a service and deletes its instances.
+	RemoveConnectorService(ctx context.Context, in *RemoveConnectorServiceRequest, opts ...grpc.CallOption) (*RemoveConnectorServiceResponse, error)
+	// AddConnectorService adds a service by its URL: Knowcelium fetches its
+	// /v1/info (with the secret, when given) and the service is approved at once.
+	// INVALID_ARGUMENT with a field violation when the URL is refused or the
+	// service does not answer as a connector service.
+	AddConnectorService(ctx context.Context, in *AddConnectorServiceRequest, opts ...grpc.CallOption) (*AddConnectorServiceResponse, error)
+	// ListConnectorInstances returns the configured instances, without secrets.
+	ListConnectorInstances(ctx context.Context, in *ListConnectorInstancesRequest, opts ...grpc.CallOption) (*ListConnectorInstancesResponse, error)
+	// CreateConnectorInstance configures an instance of an approved service.
+	// The settings are validated against the service's settings schema (a
+	// violation per setting); properties the schema marks writeOnly are stored
+	// encrypted and never returned.
+	CreateConnectorInstance(ctx context.Context, in *CreateConnectorInstanceRequest, opts ...grpc.CallOption) (*CreateConnectorInstanceResponse, error)
+	// UpdateConnectorInstance changes an instance. Settings replace the stored
+	// ones; a secret left out keeps its stored value.
+	UpdateConnectorInstance(ctx context.Context, in *UpdateConnectorInstanceRequest, opts ...grpc.CallOption) (*UpdateConnectorInstanceResponse, error)
+	DeleteConnectorInstance(ctx context.Context, in *DeleteConnectorInstanceRequest, opts ...grpc.CallOption) (*DeleteConnectorInstanceResponse, error)
+	// TestConnectorInstance asks the service to validate settings, without
+	// storing anything. A failed test is a normal answer (ok = false) whose
+	// problems name what to fix.
+	TestConnectorInstance(ctx context.Context, in *TestConnectorInstanceRequest, opts ...grpc.CallOption) (*TestConnectorInstanceResponse, error)
+	// ListManagedConnectors returns the approved services' instances with their
+	// decrypted secrets and the service secret, for the connector runtime
+	// (the ingestion worker). Not routed to browsers.
+	ListManagedConnectors(ctx context.Context, in *ListManagedConnectorsRequest, opts ...grpc.CallOption) (*ListManagedConnectorsResponse, error)
 }
 
 type ingestionServiceClient struct {
@@ -201,6 +259,136 @@ func (c *ingestionServiceClient) SearchConnectors(ctx context.Context, in *Searc
 	return out, nil
 }
 
+func (c *ingestionServiceClient) CreateRegistrationToken(ctx context.Context, in *CreateRegistrationTokenRequest, opts ...grpc.CallOption) (*CreateRegistrationTokenResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateRegistrationTokenResponse)
+	err := c.cc.Invoke(ctx, IngestionService_CreateRegistrationToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *ingestionServiceClient) RevokeRegistrationToken(ctx context.Context, in *RevokeRegistrationTokenRequest, opts ...grpc.CallOption) (*RevokeRegistrationTokenResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RevokeRegistrationTokenResponse)
+	err := c.cc.Invoke(ctx, IngestionService_RevokeRegistrationToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *ingestionServiceClient) ListConnectorServices(ctx context.Context, in *ListConnectorServicesRequest, opts ...grpc.CallOption) (*ListConnectorServicesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListConnectorServicesResponse)
+	err := c.cc.Invoke(ctx, IngestionService_ListConnectorServices_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *ingestionServiceClient) ApproveConnectorService(ctx context.Context, in *ApproveConnectorServiceRequest, opts ...grpc.CallOption) (*ApproveConnectorServiceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ApproveConnectorServiceResponse)
+	err := c.cc.Invoke(ctx, IngestionService_ApproveConnectorService_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *ingestionServiceClient) RejectConnectorService(ctx context.Context, in *RejectConnectorServiceRequest, opts ...grpc.CallOption) (*RejectConnectorServiceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RejectConnectorServiceResponse)
+	err := c.cc.Invoke(ctx, IngestionService_RejectConnectorService_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *ingestionServiceClient) RemoveConnectorService(ctx context.Context, in *RemoveConnectorServiceRequest, opts ...grpc.CallOption) (*RemoveConnectorServiceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RemoveConnectorServiceResponse)
+	err := c.cc.Invoke(ctx, IngestionService_RemoveConnectorService_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *ingestionServiceClient) AddConnectorService(ctx context.Context, in *AddConnectorServiceRequest, opts ...grpc.CallOption) (*AddConnectorServiceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AddConnectorServiceResponse)
+	err := c.cc.Invoke(ctx, IngestionService_AddConnectorService_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *ingestionServiceClient) ListConnectorInstances(ctx context.Context, in *ListConnectorInstancesRequest, opts ...grpc.CallOption) (*ListConnectorInstancesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListConnectorInstancesResponse)
+	err := c.cc.Invoke(ctx, IngestionService_ListConnectorInstances_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *ingestionServiceClient) CreateConnectorInstance(ctx context.Context, in *CreateConnectorInstanceRequest, opts ...grpc.CallOption) (*CreateConnectorInstanceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateConnectorInstanceResponse)
+	err := c.cc.Invoke(ctx, IngestionService_CreateConnectorInstance_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *ingestionServiceClient) UpdateConnectorInstance(ctx context.Context, in *UpdateConnectorInstanceRequest, opts ...grpc.CallOption) (*UpdateConnectorInstanceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateConnectorInstanceResponse)
+	err := c.cc.Invoke(ctx, IngestionService_UpdateConnectorInstance_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *ingestionServiceClient) DeleteConnectorInstance(ctx context.Context, in *DeleteConnectorInstanceRequest, opts ...grpc.CallOption) (*DeleteConnectorInstanceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteConnectorInstanceResponse)
+	err := c.cc.Invoke(ctx, IngestionService_DeleteConnectorInstance_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *ingestionServiceClient) TestConnectorInstance(ctx context.Context, in *TestConnectorInstanceRequest, opts ...grpc.CallOption) (*TestConnectorInstanceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TestConnectorInstanceResponse)
+	err := c.cc.Invoke(ctx, IngestionService_TestConnectorInstance_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *ingestionServiceClient) ListManagedConnectors(ctx context.Context, in *ListManagedConnectorsRequest, opts ...grpc.CallOption) (*ListManagedConnectorsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListManagedConnectorsResponse)
+	err := c.cc.Invoke(ctx, IngestionService_ListManagedConnectors_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // IngestionServiceServer is the server API for IngestionService service.
 // All implementations must embed UnimplementedIngestionServiceServer
 // for forward compatibility.
@@ -252,6 +440,51 @@ type IngestionServiceServer interface {
 	// the connector runtime (the ingestion worker) is not running, which callers
 	// treat as "no connector snippets".
 	SearchConnectors(context.Context, *SearchConnectorsRequest) (*SearchConnectorsResponse, error)
+	// CreateRegistrationToken issues a single-use token a connector service
+	// presents to POST /v1/register (docs/operations/connectors.md). The token
+	// is returned once and stored hashed. Platform admins only, as are the
+	// other registry RPCs below.
+	CreateRegistrationToken(context.Context, *CreateRegistrationTokenRequest) (*CreateRegistrationTokenResponse, error)
+	// RevokeRegistrationToken makes an unused token unusable (NOT_FOUND when
+	// none has the id).
+	RevokeRegistrationToken(context.Context, *RevokeRegistrationTokenRequest) (*RevokeRegistrationTokenResponse, error)
+	// ListConnectorServices returns the registered and added connector services,
+	// pending ones first.
+	ListConnectorServices(context.Context, *ListConnectorServicesRequest) (*ListConnectorServicesResponse, error)
+	// ApproveConnectorService accepts a pending service. It then gets a secret
+	// for Knowcelium's calls, which it receives with its next heartbeat. A
+	// service whose address is http needs allow_http; link-local and metadata
+	// addresses are always refused.
+	ApproveConnectorService(context.Context, *ApproveConnectorServiceRequest) (*ApproveConnectorServiceResponse, error)
+	// RejectConnectorService refuses a pending service; it can register again
+	// with a new token after it was removed.
+	RejectConnectorService(context.Context, *RejectConnectorServiceRequest) (*RejectConnectorServiceResponse, error)
+	// RemoveConnectorService forgets a service and deletes its instances.
+	RemoveConnectorService(context.Context, *RemoveConnectorServiceRequest) (*RemoveConnectorServiceResponse, error)
+	// AddConnectorService adds a service by its URL: Knowcelium fetches its
+	// /v1/info (with the secret, when given) and the service is approved at once.
+	// INVALID_ARGUMENT with a field violation when the URL is refused or the
+	// service does not answer as a connector service.
+	AddConnectorService(context.Context, *AddConnectorServiceRequest) (*AddConnectorServiceResponse, error)
+	// ListConnectorInstances returns the configured instances, without secrets.
+	ListConnectorInstances(context.Context, *ListConnectorInstancesRequest) (*ListConnectorInstancesResponse, error)
+	// CreateConnectorInstance configures an instance of an approved service.
+	// The settings are validated against the service's settings schema (a
+	// violation per setting); properties the schema marks writeOnly are stored
+	// encrypted and never returned.
+	CreateConnectorInstance(context.Context, *CreateConnectorInstanceRequest) (*CreateConnectorInstanceResponse, error)
+	// UpdateConnectorInstance changes an instance. Settings replace the stored
+	// ones; a secret left out keeps its stored value.
+	UpdateConnectorInstance(context.Context, *UpdateConnectorInstanceRequest) (*UpdateConnectorInstanceResponse, error)
+	DeleteConnectorInstance(context.Context, *DeleteConnectorInstanceRequest) (*DeleteConnectorInstanceResponse, error)
+	// TestConnectorInstance asks the service to validate settings, without
+	// storing anything. A failed test is a normal answer (ok = false) whose
+	// problems name what to fix.
+	TestConnectorInstance(context.Context, *TestConnectorInstanceRequest) (*TestConnectorInstanceResponse, error)
+	// ListManagedConnectors returns the approved services' instances with their
+	// decrypted secrets and the service secret, for the connector runtime
+	// (the ingestion worker). Not routed to browsers.
+	ListManagedConnectors(context.Context, *ListManagedConnectorsRequest) (*ListManagedConnectorsResponse, error)
 	mustEmbedUnimplementedIngestionServiceServer()
 }
 
@@ -291,6 +524,45 @@ func (UnimplementedIngestionServiceServer) GetConnector(context.Context, *GetCon
 }
 func (UnimplementedIngestionServiceServer) SearchConnectors(context.Context, *SearchConnectorsRequest) (*SearchConnectorsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SearchConnectors not implemented")
+}
+func (UnimplementedIngestionServiceServer) CreateRegistrationToken(context.Context, *CreateRegistrationTokenRequest) (*CreateRegistrationTokenResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateRegistrationToken not implemented")
+}
+func (UnimplementedIngestionServiceServer) RevokeRegistrationToken(context.Context, *RevokeRegistrationTokenRequest) (*RevokeRegistrationTokenResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RevokeRegistrationToken not implemented")
+}
+func (UnimplementedIngestionServiceServer) ListConnectorServices(context.Context, *ListConnectorServicesRequest) (*ListConnectorServicesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListConnectorServices not implemented")
+}
+func (UnimplementedIngestionServiceServer) ApproveConnectorService(context.Context, *ApproveConnectorServiceRequest) (*ApproveConnectorServiceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ApproveConnectorService not implemented")
+}
+func (UnimplementedIngestionServiceServer) RejectConnectorService(context.Context, *RejectConnectorServiceRequest) (*RejectConnectorServiceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RejectConnectorService not implemented")
+}
+func (UnimplementedIngestionServiceServer) RemoveConnectorService(context.Context, *RemoveConnectorServiceRequest) (*RemoveConnectorServiceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RemoveConnectorService not implemented")
+}
+func (UnimplementedIngestionServiceServer) AddConnectorService(context.Context, *AddConnectorServiceRequest) (*AddConnectorServiceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AddConnectorService not implemented")
+}
+func (UnimplementedIngestionServiceServer) ListConnectorInstances(context.Context, *ListConnectorInstancesRequest) (*ListConnectorInstancesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListConnectorInstances not implemented")
+}
+func (UnimplementedIngestionServiceServer) CreateConnectorInstance(context.Context, *CreateConnectorInstanceRequest) (*CreateConnectorInstanceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateConnectorInstance not implemented")
+}
+func (UnimplementedIngestionServiceServer) UpdateConnectorInstance(context.Context, *UpdateConnectorInstanceRequest) (*UpdateConnectorInstanceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateConnectorInstance not implemented")
+}
+func (UnimplementedIngestionServiceServer) DeleteConnectorInstance(context.Context, *DeleteConnectorInstanceRequest) (*DeleteConnectorInstanceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteConnectorInstance not implemented")
+}
+func (UnimplementedIngestionServiceServer) TestConnectorInstance(context.Context, *TestConnectorInstanceRequest) (*TestConnectorInstanceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method TestConnectorInstance not implemented")
+}
+func (UnimplementedIngestionServiceServer) ListManagedConnectors(context.Context, *ListManagedConnectorsRequest) (*ListManagedConnectorsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListManagedConnectors not implemented")
 }
 func (UnimplementedIngestionServiceServer) mustEmbedUnimplementedIngestionServiceServer() {}
 func (UnimplementedIngestionServiceServer) testEmbeddedByValue()                          {}
@@ -486,6 +758,240 @@ func _IngestionService_SearchConnectors_Handler(srv interface{}, ctx context.Con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _IngestionService_CreateRegistrationToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateRegistrationTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IngestionServiceServer).CreateRegistrationToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IngestionService_CreateRegistrationToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IngestionServiceServer).CreateRegistrationToken(ctx, req.(*CreateRegistrationTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IngestionService_RevokeRegistrationToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RevokeRegistrationTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IngestionServiceServer).RevokeRegistrationToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IngestionService_RevokeRegistrationToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IngestionServiceServer).RevokeRegistrationToken(ctx, req.(*RevokeRegistrationTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IngestionService_ListConnectorServices_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListConnectorServicesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IngestionServiceServer).ListConnectorServices(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IngestionService_ListConnectorServices_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IngestionServiceServer).ListConnectorServices(ctx, req.(*ListConnectorServicesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IngestionService_ApproveConnectorService_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ApproveConnectorServiceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IngestionServiceServer).ApproveConnectorService(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IngestionService_ApproveConnectorService_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IngestionServiceServer).ApproveConnectorService(ctx, req.(*ApproveConnectorServiceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IngestionService_RejectConnectorService_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RejectConnectorServiceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IngestionServiceServer).RejectConnectorService(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IngestionService_RejectConnectorService_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IngestionServiceServer).RejectConnectorService(ctx, req.(*RejectConnectorServiceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IngestionService_RemoveConnectorService_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RemoveConnectorServiceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IngestionServiceServer).RemoveConnectorService(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IngestionService_RemoveConnectorService_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IngestionServiceServer).RemoveConnectorService(ctx, req.(*RemoveConnectorServiceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IngestionService_AddConnectorService_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AddConnectorServiceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IngestionServiceServer).AddConnectorService(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IngestionService_AddConnectorService_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IngestionServiceServer).AddConnectorService(ctx, req.(*AddConnectorServiceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IngestionService_ListConnectorInstances_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListConnectorInstancesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IngestionServiceServer).ListConnectorInstances(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IngestionService_ListConnectorInstances_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IngestionServiceServer).ListConnectorInstances(ctx, req.(*ListConnectorInstancesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IngestionService_CreateConnectorInstance_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateConnectorInstanceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IngestionServiceServer).CreateConnectorInstance(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IngestionService_CreateConnectorInstance_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IngestionServiceServer).CreateConnectorInstance(ctx, req.(*CreateConnectorInstanceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IngestionService_UpdateConnectorInstance_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateConnectorInstanceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IngestionServiceServer).UpdateConnectorInstance(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IngestionService_UpdateConnectorInstance_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IngestionServiceServer).UpdateConnectorInstance(ctx, req.(*UpdateConnectorInstanceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IngestionService_DeleteConnectorInstance_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteConnectorInstanceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IngestionServiceServer).DeleteConnectorInstance(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IngestionService_DeleteConnectorInstance_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IngestionServiceServer).DeleteConnectorInstance(ctx, req.(*DeleteConnectorInstanceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IngestionService_TestConnectorInstance_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TestConnectorInstanceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IngestionServiceServer).TestConnectorInstance(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IngestionService_TestConnectorInstance_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IngestionServiceServer).TestConnectorInstance(ctx, req.(*TestConnectorInstanceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IngestionService_ListManagedConnectors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListManagedConnectorsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IngestionServiceServer).ListManagedConnectors(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IngestionService_ListManagedConnectors_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IngestionServiceServer).ListManagedConnectors(ctx, req.(*ListManagedConnectorsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // IngestionService_ServiceDesc is the grpc.ServiceDesc for IngestionService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -528,6 +1034,58 @@ var IngestionService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SearchConnectors",
 			Handler:    _IngestionService_SearchConnectors_Handler,
+		},
+		{
+			MethodName: "CreateRegistrationToken",
+			Handler:    _IngestionService_CreateRegistrationToken_Handler,
+		},
+		{
+			MethodName: "RevokeRegistrationToken",
+			Handler:    _IngestionService_RevokeRegistrationToken_Handler,
+		},
+		{
+			MethodName: "ListConnectorServices",
+			Handler:    _IngestionService_ListConnectorServices_Handler,
+		},
+		{
+			MethodName: "ApproveConnectorService",
+			Handler:    _IngestionService_ApproveConnectorService_Handler,
+		},
+		{
+			MethodName: "RejectConnectorService",
+			Handler:    _IngestionService_RejectConnectorService_Handler,
+		},
+		{
+			MethodName: "RemoveConnectorService",
+			Handler:    _IngestionService_RemoveConnectorService_Handler,
+		},
+		{
+			MethodName: "AddConnectorService",
+			Handler:    _IngestionService_AddConnectorService_Handler,
+		},
+		{
+			MethodName: "ListConnectorInstances",
+			Handler:    _IngestionService_ListConnectorInstances_Handler,
+		},
+		{
+			MethodName: "CreateConnectorInstance",
+			Handler:    _IngestionService_CreateConnectorInstance_Handler,
+		},
+		{
+			MethodName: "UpdateConnectorInstance",
+			Handler:    _IngestionService_UpdateConnectorInstance_Handler,
+		},
+		{
+			MethodName: "DeleteConnectorInstance",
+			Handler:    _IngestionService_DeleteConnectorInstance_Handler,
+		},
+		{
+			MethodName: "TestConnectorInstance",
+			Handler:    _IngestionService_TestConnectorInstance_Handler,
+		},
+		{
+			MethodName: "ListManagedConnectors",
+			Handler:    _IngestionService_ListManagedConnectors_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

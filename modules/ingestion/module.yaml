@@ -8,7 +8,14 @@ services:
     port: 9002
     metrics_port: 9102
     infra: [postgres, nats]
+    # Plain HTTP for connector services (POST /v1/register, /v1/heartbeat),
+    # authenticated by a registration token or the service's own token. Envoy
+    # has no route to it; it is reached on the compose or cluster network.
+    http_port: 9202
     grpc_services: [knowcel.ingestion.v1.IngestionService]
+    # Read by the connector runtime (the worker) only, it carries secrets.
+    internal:
+      - knowcel.ingestion.v1.IngestionService/ListManagedConnectors
   - name: ingestion-worker
     language: python
     metrics_port: 9105
@@ -29,4 +36,5 @@ consumes:
   - knowcel.ingestion.failed
   - knowcel.ingestion.connector_synced   # ingestion-service (connector status)
   - knowcel.ingestion.connectors_configured
+  - knowcel.ingestion.connectors_changed   # ingestion-worker (reload the managed connectors)
   - knowcel.document.reindex_requested   # ingestion-service (reprocess after an embedding model change)

@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"net"
 	"os"
 	"os/signal"
 	"strings"
@@ -24,6 +25,9 @@ import (
 	"github.com/ChristophBe/knowcelium/modules/ingestion/service/internal/documents"
 	"github.com/ChristophBe/knowcelium/modules/ingestion/service/internal/events"
 	"github.com/ChristophBe/knowcelium/modules/ingestion/service/internal/iamclient"
+	"github.com/ChristophBe/knowcelium/modules/ingestion/service/internal/registry"
+	"github.com/ChristophBe/knowcelium/modules/ingestion/service/internal/registryhttp"
+	"github.com/ChristophBe/knowcelium/modules/ingestion/service/internal/secrets"
 	"github.com/ChristophBe/knowcelium/modules/ingestion/service/internal/server"
 	"github.com/ChristophBe/knowcelium/modules/ingestion/service/internal/store"
 	"github.com/ChristophBe/knowcelium/platform/go/config"
@@ -53,6 +57,17 @@ type Config struct {
 	// ConnectorSearchTimeout bounds a live connector search; a connector that
 	// has not answered by then is reported as unavailable.
 	ConnectorSearchTimeout time.Duration `env:"CONNECTOR_SEARCH_TIMEOUT" envDefault:"5s"`
+	// HTTPPort serves the connector registration API (POST /v1/register and
+	// /v1/heartbeat) that connector services call; like KNOWCEL_GRPC_PORT it
+	// has the port of module.yaml (http_port) as its default. It is not routed through the gateway.
+	HTTPPort int `env:"HTTP_PORT" envDefault:"9202"`
+	// SecretsKey encrypts the secrets of connector services and instances
+	// before they are stored: 32 random bytes as base64, for example from
+	// `openssl rand -base64 32`. Keep it safe: without it stored secrets cannot
+	// be read, and changing it makes them unreadable. While it is empty, the
+	// registry stores no secrets, so a service that needs one or an instance with
+	// a secret setting is refused.
+	SecretsKey string `env:"SECRETS_KEY"`
 }
 
 func (c Config) Validate(p *config.Problems) {
@@ -64,6 +79,14 @@ func (c Config) Validate(p *config.Problems) {
 	}
 	p.Addr("KNOWCEL_DOCUMENT_ADDR", c.DocumentAddr)
 	p.Addr("KNOWCEL_IAM_ADDR", c.IAMAddr)
+	if c.HTTPPort <= 0 || c.HTTPPort > 65535 || c.HTTPPort == c.GRPCPort || c.HTTPPort == c.MetricsPort {
+		p.Addf("KNOWCEL_HTTP_PORT", "must be a port from 1 to 65535 other than the gRPC and metrics ports, got %d", c.HTTPPort)
+	}
+	if c.SecretsKey != "" {
+		if _, err := secrets.ParseKey(c.SecretsKey); err != nil {
+			p.Addf("KNOWCEL_SECRETS_KEY", "%v", err)
+		}
+	}
 	if c.ConnectorSearchTimeout <= 0 {
 		p.Addf("KNOWCEL_CONNECTOR_SEARCH_TIMEOUT", "must be positive, got %s", c.ConnectorSearchTimeout)
 	}
@@ -143,9 +166,24 @@ func run(cfg Config) error {
 		events.NewPublisher(events.NewJetStream(js)),
 	)
 	status := connectors.New(store.NewConnectors(queries))
+	var box *secrets.Box
+	if cfg.SecretsKey != "" {
+		key, err := secrets.ParseKey(cfg.SecretsKey) // checked by Validate
+		if err != nil {
+			return err
+		}
+		if box, err = secrets.New(key); err != nil {
+			return err
+		}
+	} else {
+		log.Warn("KNOWCEL_SECRETS_KEY is not set: connector services and instances with secrets are refused until it is")
+	}
+	services := registry.New(store.NewRegistry(queries), box, registry.NewHTTPClient(), net.DefaultResolver,
+		events.NewPublisher(events.NewJetStream(js)), log)
 	srv := grpcserver.New(log)
 	ingestionv1.RegisterIngestionServiceServer(srv, server.New(service, log).
 		WithConnectors(status, callers).
+		WithRegistry(services, callers).
 		WithConnectorSearch(connectors.NewSearcher(nc, cfg.ConnectorSearchTimeout)))
 
 	g, ctx := errgroup.WithContext(ctx)
@@ -153,5 +191,6 @@ func run(cfg Config) error {
 	g.Go(func() error { return events.ConsumeConnectors(ctx, js, status, log) })
 	g.Go(func() error { return events.ConsumeReindex(ctx, js, service, log) })
 	g.Go(func() error { return srv.Run(ctx, cfg.GRPCPort) })
+	g.Go(func() error { return registryhttp.Run(ctx, cfg.HTTPPort, registryhttp.Handler(services, log), log) })
 	return g.Wait()
 }

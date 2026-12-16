@@ -10,6 +10,7 @@ import (
 	commonv1 "github.com/ChristophBe/knowcelium/platform/api/go/commonv1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
@@ -258,6 +259,60 @@ func (x ConnectorHealth) Number() protoreflect.EnumNumber {
 // Deprecated: Use ConnectorHealth.Descriptor instead.
 func (ConnectorHealth) EnumDescriptor() ([]byte, []int) {
 	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{3}
+}
+
+// ConnectorServiceStatus is where a connector service is in its registration.
+type ConnectorServiceStatus int32
+
+const (
+	ConnectorServiceStatus_CONNECTOR_SERVICE_STATUS_UNSPECIFIED ConnectorServiceStatus = 0
+	// Registered itself and waits for an administrator.
+	ConnectorServiceStatus_CONNECTOR_SERVICE_STATUS_PENDING  ConnectorServiceStatus = 1
+	ConnectorServiceStatus_CONNECTOR_SERVICE_STATUS_APPROVED ConnectorServiceStatus = 2
+	ConnectorServiceStatus_CONNECTOR_SERVICE_STATUS_REJECTED ConnectorServiceStatus = 3
+)
+
+// Enum value maps for ConnectorServiceStatus.
+var (
+	ConnectorServiceStatus_name = map[int32]string{
+		0: "CONNECTOR_SERVICE_STATUS_UNSPECIFIED",
+		1: "CONNECTOR_SERVICE_STATUS_PENDING",
+		2: "CONNECTOR_SERVICE_STATUS_APPROVED",
+		3: "CONNECTOR_SERVICE_STATUS_REJECTED",
+	}
+	ConnectorServiceStatus_value = map[string]int32{
+		"CONNECTOR_SERVICE_STATUS_UNSPECIFIED": 0,
+		"CONNECTOR_SERVICE_STATUS_PENDING":     1,
+		"CONNECTOR_SERVICE_STATUS_APPROVED":    2,
+		"CONNECTOR_SERVICE_STATUS_REJECTED":    3,
+	}
+)
+
+func (x ConnectorServiceStatus) Enum() *ConnectorServiceStatus {
+	p := new(ConnectorServiceStatus)
+	*p = x
+	return p
+}
+
+func (x ConnectorServiceStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ConnectorServiceStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_knowcel_ingestion_v1_ingestion_proto_enumTypes[4].Descriptor()
+}
+
+func (ConnectorServiceStatus) Type() protoreflect.EnumType {
+	return &file_knowcel_ingestion_v1_ingestion_proto_enumTypes[4]
+}
+
+func (x ConnectorServiceStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ConnectorServiceStatus.Descriptor instead.
+func (ConnectorServiceStatus) EnumDescriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{4}
 }
 
 type Job struct {
@@ -1660,11 +1715,1732 @@ func (x *ConnectorSnippet) GetExternalId() string {
 	return ""
 }
 
+// ConnectorService is a connector service Knowcelium knows. Its secret is
+// never part of it.
+type ConnectorService struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// Shown to administrators: the title the service reports in /v1/info.
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// The base URL Knowcelium calls.
+	Url string `protobuf:"bytes,3,opt,name=url,proto3" json:"url,omitempty"`
+	// The kind the service reports, for example "mcp".
+	Kind        string                 `protobuf:"bytes,4,opt,name=kind,proto3" json:"kind,omitempty"`
+	Description string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	Version     string                 `protobuf:"bytes,6,opt,name=version,proto3" json:"version,omitempty"`
+	Status      ConnectorServiceStatus `protobuf:"varint,7,opt,name=status,proto3,enum=knowcel.ingestion.v1.ConnectorServiceStatus" json:"status,omitempty"`
+	// True when the service registered itself, false when it was added by URL.
+	Registered bool `protobuf:"varint,8,opt,name=registered,proto3" json:"registered,omitempty"`
+	// Whether Knowcelium may send settings and secrets to the service over http.
+	AllowHttp bool `protobuf:"varint,9,opt,name=allow_http,json=allowHttp,proto3" json:"allow_http,omitempty"`
+	// What its instances can do: "sync", "search".
+	Capabilities []string `protobuf:"bytes,10,rep,name=capabilities,proto3" json:"capabilities,omitempty"`
+	// True when /v1/changes lists every item (see the contract's Info.complete).
+	Complete bool `protobuf:"varint,11,opt,name=complete,proto3" json:"complete,omitempty"`
+	// The JSON Schema of the settings of an instance, from /v1/info.
+	SettingsSchema *structpb.Struct       `protobuf:"bytes,12,opt,name=settings_schema,json=settingsSchema,proto3" json:"settings_schema,omitempty"`
+	CreateTime     *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// The last heartbeat or successful /v1/info; unset until one happened.
+	LastSeenTime  *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=last_seen_time,json=lastSeenTime,proto3" json:"last_seen_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConnectorService) Reset() {
+	*x = ConnectorService{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectorService) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectorService) ProtoMessage() {}
+
+func (x *ConnectorService) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectorService.ProtoReflect.Descriptor instead.
+func (*ConnectorService) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *ConnectorService) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ConnectorService) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ConnectorService) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *ConnectorService) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *ConnectorService) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *ConnectorService) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+func (x *ConnectorService) GetStatus() ConnectorServiceStatus {
+	if x != nil {
+		return x.Status
+	}
+	return ConnectorServiceStatus_CONNECTOR_SERVICE_STATUS_UNSPECIFIED
+}
+
+func (x *ConnectorService) GetRegistered() bool {
+	if x != nil {
+		return x.Registered
+	}
+	return false
+}
+
+func (x *ConnectorService) GetAllowHttp() bool {
+	if x != nil {
+		return x.AllowHttp
+	}
+	return false
+}
+
+func (x *ConnectorService) GetCapabilities() []string {
+	if x != nil {
+		return x.Capabilities
+	}
+	return nil
+}
+
+func (x *ConnectorService) GetComplete() bool {
+	if x != nil {
+		return x.Complete
+	}
+	return false
+}
+
+func (x *ConnectorService) GetSettingsSchema() *structpb.Struct {
+	if x != nil {
+		return x.SettingsSchema
+	}
+	return nil
+}
+
+func (x *ConnectorService) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *ConnectorService) GetLastSeenTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastSeenTime
+	}
+	return nil
+}
+
+type CreateRegistrationTokenRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// What the token is for, shown in logs (for example the service's name).
+	Label string `protobuf:"bytes,1,opt,name=label,proto3" json:"label,omitempty"`
+	// Seconds the token stays valid, 60 to 30 days; 0 means 24 hours.
+	TtlSeconds    int32 `protobuf:"varint,2,opt,name=ttl_seconds,json=ttlSeconds,proto3" json:"ttl_seconds,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateRegistrationTokenRequest) Reset() {
+	*x = CreateRegistrationTokenRequest{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateRegistrationTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateRegistrationTokenRequest) ProtoMessage() {}
+
+func (x *CreateRegistrationTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateRegistrationTokenRequest.ProtoReflect.Descriptor instead.
+func (*CreateRegistrationTokenRequest) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *CreateRegistrationTokenRequest) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *CreateRegistrationTokenRequest) GetTtlSeconds() int32 {
+	if x != nil {
+		return x.TtlSeconds
+	}
+	return 0
+}
+
+type CreateRegistrationTokenResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// The token, shown only now.
+	Token         string                 `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
+	ExpireTime    *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expire_time,json=expireTime,proto3" json:"expire_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateRegistrationTokenResponse) Reset() {
+	*x = CreateRegistrationTokenResponse{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateRegistrationTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateRegistrationTokenResponse) ProtoMessage() {}
+
+func (x *CreateRegistrationTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateRegistrationTokenResponse.ProtoReflect.Descriptor instead.
+func (*CreateRegistrationTokenResponse) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *CreateRegistrationTokenResponse) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *CreateRegistrationTokenResponse) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *CreateRegistrationTokenResponse) GetExpireTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpireTime
+	}
+	return nil
+}
+
+type RevokeRegistrationTokenRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeRegistrationTokenRequest) Reset() {
+	*x = RevokeRegistrationTokenRequest{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeRegistrationTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeRegistrationTokenRequest) ProtoMessage() {}
+
+func (x *RevokeRegistrationTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeRegistrationTokenRequest.ProtoReflect.Descriptor instead.
+func (*RevokeRegistrationTokenRequest) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *RevokeRegistrationTokenRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type RevokeRegistrationTokenResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeRegistrationTokenResponse) Reset() {
+	*x = RevokeRegistrationTokenResponse{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeRegistrationTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeRegistrationTokenResponse) ProtoMessage() {}
+
+func (x *RevokeRegistrationTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeRegistrationTokenResponse.ProtoReflect.Descriptor instead.
+func (*RevokeRegistrationTokenResponse) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{27}
+}
+
+type ListConnectorServicesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListConnectorServicesRequest) Reset() {
+	*x = ListConnectorServicesRequest{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListConnectorServicesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListConnectorServicesRequest) ProtoMessage() {}
+
+func (x *ListConnectorServicesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListConnectorServicesRequest.ProtoReflect.Descriptor instead.
+func (*ListConnectorServicesRequest) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{28}
+}
+
+type ListConnectorServicesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Services      []*ConnectorService    `protobuf:"bytes,1,rep,name=services,proto3" json:"services,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListConnectorServicesResponse) Reset() {
+	*x = ListConnectorServicesResponse{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListConnectorServicesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListConnectorServicesResponse) ProtoMessage() {}
+
+func (x *ListConnectorServicesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListConnectorServicesResponse.ProtoReflect.Descriptor instead.
+func (*ListConnectorServicesResponse) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *ListConnectorServicesResponse) GetServices() []*ConnectorService {
+	if x != nil {
+		return x.Services
+	}
+	return nil
+}
+
+type ApproveConnectorServiceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	AllowHttp     bool                   `protobuf:"varint,2,opt,name=allow_http,json=allowHttp,proto3" json:"allow_http,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ApproveConnectorServiceRequest) Reset() {
+	*x = ApproveConnectorServiceRequest{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ApproveConnectorServiceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ApproveConnectorServiceRequest) ProtoMessage() {}
+
+func (x *ApproveConnectorServiceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ApproveConnectorServiceRequest.ProtoReflect.Descriptor instead.
+func (*ApproveConnectorServiceRequest) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *ApproveConnectorServiceRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ApproveConnectorServiceRequest) GetAllowHttp() bool {
+	if x != nil {
+		return x.AllowHttp
+	}
+	return false
+}
+
+type ApproveConnectorServiceResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Service       *ConnectorService      `protobuf:"bytes,1,opt,name=service,proto3" json:"service,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ApproveConnectorServiceResponse) Reset() {
+	*x = ApproveConnectorServiceResponse{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ApproveConnectorServiceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ApproveConnectorServiceResponse) ProtoMessage() {}
+
+func (x *ApproveConnectorServiceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ApproveConnectorServiceResponse.ProtoReflect.Descriptor instead.
+func (*ApproveConnectorServiceResponse) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *ApproveConnectorServiceResponse) GetService() *ConnectorService {
+	if x != nil {
+		return x.Service
+	}
+	return nil
+}
+
+type RejectConnectorServiceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RejectConnectorServiceRequest) Reset() {
+	*x = RejectConnectorServiceRequest{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RejectConnectorServiceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RejectConnectorServiceRequest) ProtoMessage() {}
+
+func (x *RejectConnectorServiceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RejectConnectorServiceRequest.ProtoReflect.Descriptor instead.
+func (*RejectConnectorServiceRequest) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *RejectConnectorServiceRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type RejectConnectorServiceResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Service       *ConnectorService      `protobuf:"bytes,1,opt,name=service,proto3" json:"service,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RejectConnectorServiceResponse) Reset() {
+	*x = RejectConnectorServiceResponse{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RejectConnectorServiceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RejectConnectorServiceResponse) ProtoMessage() {}
+
+func (x *RejectConnectorServiceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RejectConnectorServiceResponse.ProtoReflect.Descriptor instead.
+func (*RejectConnectorServiceResponse) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *RejectConnectorServiceResponse) GetService() *ConnectorService {
+	if x != nil {
+		return x.Service
+	}
+	return nil
+}
+
+type RemoveConnectorServiceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveConnectorServiceRequest) Reset() {
+	*x = RemoveConnectorServiceRequest{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveConnectorServiceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveConnectorServiceRequest) ProtoMessage() {}
+
+func (x *RemoveConnectorServiceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveConnectorServiceRequest.ProtoReflect.Descriptor instead.
+func (*RemoveConnectorServiceRequest) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *RemoveConnectorServiceRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type RemoveConnectorServiceResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveConnectorServiceResponse) Reset() {
+	*x = RemoveConnectorServiceResponse{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveConnectorServiceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveConnectorServiceResponse) ProtoMessage() {}
+
+func (x *RemoveConnectorServiceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveConnectorServiceResponse.ProtoReflect.Descriptor instead.
+func (*RemoveConnectorServiceResponse) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{35}
+}
+
+type AddConnectorServiceRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Url   string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	// The bearer secret the service expects, when it checks one. Stored
+	// encrypted and never returned.
+	Secret        string `protobuf:"bytes,2,opt,name=secret,proto3" json:"secret,omitempty"`
+	AllowHttp     bool   `protobuf:"varint,3,opt,name=allow_http,json=allowHttp,proto3" json:"allow_http,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddConnectorServiceRequest) Reset() {
+	*x = AddConnectorServiceRequest{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddConnectorServiceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddConnectorServiceRequest) ProtoMessage() {}
+
+func (x *AddConnectorServiceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddConnectorServiceRequest.ProtoReflect.Descriptor instead.
+func (*AddConnectorServiceRequest) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *AddConnectorServiceRequest) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *AddConnectorServiceRequest) GetSecret() string {
+	if x != nil {
+		return x.Secret
+	}
+	return ""
+}
+
+func (x *AddConnectorServiceRequest) GetAllowHttp() bool {
+	if x != nil {
+		return x.AllowHttp
+	}
+	return false
+}
+
+type AddConnectorServiceResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Service       *ConnectorService      `protobuf:"bytes,1,opt,name=service,proto3" json:"service,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddConnectorServiceResponse) Reset() {
+	*x = AddConnectorServiceResponse{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddConnectorServiceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddConnectorServiceResponse) ProtoMessage() {}
+
+func (x *AddConnectorServiceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddConnectorServiceResponse.ProtoReflect.Descriptor instead.
+func (*AddConnectorServiceResponse) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *AddConnectorServiceResponse) GetService() *ConnectorService {
+	if x != nil {
+		return x.Service
+	}
+	return nil
+}
+
+// ConnectorInstance is one configured use of a connector service.
+type ConnectorInstance struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Id        string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	ServiceId string                 `protobuf:"bytes,2,opt,name=service_id,json=serviceId,proto3" json:"service_id,omitempty"`
+	Name      string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	// The user who owns the instance.
+	OwnerId string `protobuf:"bytes,4,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	// Everyone may read it; otherwise only the members of team_ids.
+	Public  bool     `protobuf:"varint,5,opt,name=public,proto3" json:"public,omitempty"`
+	TeamIds []string `protobuf:"bytes,6,rep,name=team_ids,json=teamIds,proto3" json:"team_ids,omitempty"`
+	// Sync its items into documents on a schedule.
+	Sync bool `protobuf:"varint,7,opt,name=sync,proto3" json:"sync,omitempty"`
+	// Ask it at question time (see SearchConnectors).
+	LiveSearch      bool  `protobuf:"varint,8,opt,name=live_search,json=liveSearch,proto3" json:"live_search,omitempty"`
+	IntervalSeconds int32 `protobuf:"varint,9,opt,name=interval_seconds,json=intervalSeconds,proto3" json:"interval_seconds,omitempty"`
+	// The settings without the secrets.
+	Settings *structpb.Struct `protobuf:"bytes,10,opt,name=settings,proto3" json:"settings,omitempty"`
+	// The names of the secret settings that have a value; never the values.
+	SecretKeys    []string               `protobuf:"bytes,11,rep,name=secret_keys,json=secretKeys,proto3" json:"secret_keys,omitempty"`
+	CreateTime    *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConnectorInstance) Reset() {
+	*x = ConnectorInstance{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectorInstance) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectorInstance) ProtoMessage() {}
+
+func (x *ConnectorInstance) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectorInstance.ProtoReflect.Descriptor instead.
+func (*ConnectorInstance) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *ConnectorInstance) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ConnectorInstance) GetServiceId() string {
+	if x != nil {
+		return x.ServiceId
+	}
+	return ""
+}
+
+func (x *ConnectorInstance) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ConnectorInstance) GetOwnerId() string {
+	if x != nil {
+		return x.OwnerId
+	}
+	return ""
+}
+
+func (x *ConnectorInstance) GetPublic() bool {
+	if x != nil {
+		return x.Public
+	}
+	return false
+}
+
+func (x *ConnectorInstance) GetTeamIds() []string {
+	if x != nil {
+		return x.TeamIds
+	}
+	return nil
+}
+
+func (x *ConnectorInstance) GetSync() bool {
+	if x != nil {
+		return x.Sync
+	}
+	return false
+}
+
+func (x *ConnectorInstance) GetLiveSearch() bool {
+	if x != nil {
+		return x.LiveSearch
+	}
+	return false
+}
+
+func (x *ConnectorInstance) GetIntervalSeconds() int32 {
+	if x != nil {
+		return x.IntervalSeconds
+	}
+	return 0
+}
+
+func (x *ConnectorInstance) GetSettings() *structpb.Struct {
+	if x != nil {
+		return x.Settings
+	}
+	return nil
+}
+
+func (x *ConnectorInstance) GetSecretKeys() []string {
+	if x != nil {
+		return x.SecretKeys
+	}
+	return nil
+}
+
+func (x *ConnectorInstance) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *ConnectorInstance) GetUpdateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdateTime
+	}
+	return nil
+}
+
+// ConnectorInstanceSpec is what an administrator sets on an instance.
+type ConnectorInstanceSpec struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Unique, 1 to 64 characters.
+	Name       string   `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Public     bool     `protobuf:"varint,2,opt,name=public,proto3" json:"public,omitempty"`
+	TeamIds    []string `protobuf:"bytes,3,rep,name=team_ids,json=teamIds,proto3" json:"team_ids,omitempty"`
+	Sync       bool     `protobuf:"varint,4,opt,name=sync,proto3" json:"sync,omitempty"`
+	LiveSearch bool     `protobuf:"varint,5,opt,name=live_search,json=liveSearch,proto3" json:"live_search,omitempty"`
+	// At least 60 when sync; 0 means 3600.
+	IntervalSeconds int32 `protobuf:"varint,6,opt,name=interval_seconds,json=intervalSeconds,proto3" json:"interval_seconds,omitempty"`
+	// All settings, secrets included: the service's schema says which are
+	// secret (writeOnly). A secret that is empty or missing on update keeps its
+	// stored value.
+	Settings      *structpb.Struct `protobuf:"bytes,7,opt,name=settings,proto3" json:"settings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConnectorInstanceSpec) Reset() {
+	*x = ConnectorInstanceSpec{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectorInstanceSpec) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectorInstanceSpec) ProtoMessage() {}
+
+func (x *ConnectorInstanceSpec) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectorInstanceSpec.ProtoReflect.Descriptor instead.
+func (*ConnectorInstanceSpec) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *ConnectorInstanceSpec) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ConnectorInstanceSpec) GetPublic() bool {
+	if x != nil {
+		return x.Public
+	}
+	return false
+}
+
+func (x *ConnectorInstanceSpec) GetTeamIds() []string {
+	if x != nil {
+		return x.TeamIds
+	}
+	return nil
+}
+
+func (x *ConnectorInstanceSpec) GetSync() bool {
+	if x != nil {
+		return x.Sync
+	}
+	return false
+}
+
+func (x *ConnectorInstanceSpec) GetLiveSearch() bool {
+	if x != nil {
+		return x.LiveSearch
+	}
+	return false
+}
+
+func (x *ConnectorInstanceSpec) GetIntervalSeconds() int32 {
+	if x != nil {
+		return x.IntervalSeconds
+	}
+	return 0
+}
+
+func (x *ConnectorInstanceSpec) GetSettings() *structpb.Struct {
+	if x != nil {
+		return x.Settings
+	}
+	return nil
+}
+
+type ListConnectorInstancesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListConnectorInstancesRequest) Reset() {
+	*x = ListConnectorInstancesRequest{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListConnectorInstancesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListConnectorInstancesRequest) ProtoMessage() {}
+
+func (x *ListConnectorInstancesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListConnectorInstancesRequest.ProtoReflect.Descriptor instead.
+func (*ListConnectorInstancesRequest) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{40}
+}
+
+type ListConnectorInstancesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Instances     []*ConnectorInstance   `protobuf:"bytes,1,rep,name=instances,proto3" json:"instances,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListConnectorInstancesResponse) Reset() {
+	*x = ListConnectorInstancesResponse{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListConnectorInstancesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListConnectorInstancesResponse) ProtoMessage() {}
+
+func (x *ListConnectorInstancesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListConnectorInstancesResponse.ProtoReflect.Descriptor instead.
+func (*ListConnectorInstancesResponse) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *ListConnectorInstancesResponse) GetInstances() []*ConnectorInstance {
+	if x != nil {
+		return x.Instances
+	}
+	return nil
+}
+
+type CreateConnectorInstanceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ServiceId     string                 `protobuf:"bytes,1,opt,name=service_id,json=serviceId,proto3" json:"service_id,omitempty"`
+	Spec          *ConnectorInstanceSpec `protobuf:"bytes,2,opt,name=spec,proto3" json:"spec,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateConnectorInstanceRequest) Reset() {
+	*x = CreateConnectorInstanceRequest{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateConnectorInstanceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateConnectorInstanceRequest) ProtoMessage() {}
+
+func (x *CreateConnectorInstanceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateConnectorInstanceRequest.ProtoReflect.Descriptor instead.
+func (*CreateConnectorInstanceRequest) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *CreateConnectorInstanceRequest) GetServiceId() string {
+	if x != nil {
+		return x.ServiceId
+	}
+	return ""
+}
+
+func (x *CreateConnectorInstanceRequest) GetSpec() *ConnectorInstanceSpec {
+	if x != nil {
+		return x.Spec
+	}
+	return nil
+}
+
+type CreateConnectorInstanceResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Instance      *ConnectorInstance     `protobuf:"bytes,1,opt,name=instance,proto3" json:"instance,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateConnectorInstanceResponse) Reset() {
+	*x = CreateConnectorInstanceResponse{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateConnectorInstanceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateConnectorInstanceResponse) ProtoMessage() {}
+
+func (x *CreateConnectorInstanceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateConnectorInstanceResponse.ProtoReflect.Descriptor instead.
+func (*CreateConnectorInstanceResponse) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *CreateConnectorInstanceResponse) GetInstance() *ConnectorInstance {
+	if x != nil {
+		return x.Instance
+	}
+	return nil
+}
+
+type UpdateConnectorInstanceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Spec          *ConnectorInstanceSpec `protobuf:"bytes,2,opt,name=spec,proto3" json:"spec,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateConnectorInstanceRequest) Reset() {
+	*x = UpdateConnectorInstanceRequest{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateConnectorInstanceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateConnectorInstanceRequest) ProtoMessage() {}
+
+func (x *UpdateConnectorInstanceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateConnectorInstanceRequest.ProtoReflect.Descriptor instead.
+func (*UpdateConnectorInstanceRequest) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *UpdateConnectorInstanceRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *UpdateConnectorInstanceRequest) GetSpec() *ConnectorInstanceSpec {
+	if x != nil {
+		return x.Spec
+	}
+	return nil
+}
+
+type UpdateConnectorInstanceResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Instance      *ConnectorInstance     `protobuf:"bytes,1,opt,name=instance,proto3" json:"instance,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateConnectorInstanceResponse) Reset() {
+	*x = UpdateConnectorInstanceResponse{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateConnectorInstanceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateConnectorInstanceResponse) ProtoMessage() {}
+
+func (x *UpdateConnectorInstanceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateConnectorInstanceResponse.ProtoReflect.Descriptor instead.
+func (*UpdateConnectorInstanceResponse) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *UpdateConnectorInstanceResponse) GetInstance() *ConnectorInstance {
+	if x != nil {
+		return x.Instance
+	}
+	return nil
+}
+
+type DeleteConnectorInstanceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteConnectorInstanceRequest) Reset() {
+	*x = DeleteConnectorInstanceRequest{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteConnectorInstanceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteConnectorInstanceRequest) ProtoMessage() {}
+
+func (x *DeleteConnectorInstanceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteConnectorInstanceRequest.ProtoReflect.Descriptor instead.
+func (*DeleteConnectorInstanceRequest) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *DeleteConnectorInstanceRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type DeleteConnectorInstanceResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteConnectorInstanceResponse) Reset() {
+	*x = DeleteConnectorInstanceResponse{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteConnectorInstanceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteConnectorInstanceResponse) ProtoMessage() {}
+
+func (x *DeleteConnectorInstanceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteConnectorInstanceResponse.ProtoReflect.Descriptor instead.
+func (*DeleteConnectorInstanceResponse) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{47}
+}
+
+type TestConnectorInstanceRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The service to test against; or, to test the settings of an existing
+	// instance (its stored secrets fill those left out), its id.
+	ServiceId     string           `protobuf:"bytes,1,opt,name=service_id,json=serviceId,proto3" json:"service_id,omitempty"`
+	InstanceId    string           `protobuf:"bytes,2,opt,name=instance_id,json=instanceId,proto3" json:"instance_id,omitempty"`
+	Settings      *structpb.Struct `protobuf:"bytes,3,opt,name=settings,proto3" json:"settings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TestConnectorInstanceRequest) Reset() {
+	*x = TestConnectorInstanceRequest{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TestConnectorInstanceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TestConnectorInstanceRequest) ProtoMessage() {}
+
+func (x *TestConnectorInstanceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TestConnectorInstanceRequest.ProtoReflect.Descriptor instead.
+func (*TestConnectorInstanceRequest) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *TestConnectorInstanceRequest) GetServiceId() string {
+	if x != nil {
+		return x.ServiceId
+	}
+	return ""
+}
+
+func (x *TestConnectorInstanceRequest) GetInstanceId() string {
+	if x != nil {
+		return x.InstanceId
+	}
+	return ""
+}
+
+func (x *TestConnectorInstanceRequest) GetSettings() *structpb.Struct {
+	if x != nil {
+		return x.Settings
+	}
+	return nil
+}
+
+type TestConnectorInstanceResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Ok    bool                   `protobuf:"varint,1,opt,name=ok,proto3" json:"ok,omitempty"`
+	// Why the test failed, per setting where the service names one; empty when ok.
+	Problems      []*SettingProblem `protobuf:"bytes,2,rep,name=problems,proto3" json:"problems,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TestConnectorInstanceResponse) Reset() {
+	*x = TestConnectorInstanceResponse{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TestConnectorInstanceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TestConnectorInstanceResponse) ProtoMessage() {}
+
+func (x *TestConnectorInstanceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TestConnectorInstanceResponse.ProtoReflect.Descriptor instead.
+func (*TestConnectorInstanceResponse) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *TestConnectorInstanceResponse) GetOk() bool {
+	if x != nil {
+		return x.Ok
+	}
+	return false
+}
+
+func (x *TestConnectorInstanceResponse) GetProblems() []*SettingProblem {
+	if x != nil {
+		return x.Problems
+	}
+	return nil
+}
+
+type SettingProblem struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The setting to fix; empty for the instance as a whole or the service.
+	Setting       string `protobuf:"bytes,1,opt,name=setting,proto3" json:"setting,omitempty"`
+	Message       string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SettingProblem) Reset() {
+	*x = SettingProblem{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SettingProblem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SettingProblem) ProtoMessage() {}
+
+func (x *SettingProblem) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SettingProblem.ProtoReflect.Descriptor instead.
+func (*SettingProblem) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *SettingProblem) GetSetting() string {
+	if x != nil {
+		return x.Setting
+	}
+	return ""
+}
+
+func (x *SettingProblem) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+type ListManagedConnectorsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListManagedConnectorsRequest) Reset() {
+	*x = ListManagedConnectorsRequest{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListManagedConnectorsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListManagedConnectorsRequest) ProtoMessage() {}
+
+func (x *ListManagedConnectorsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListManagedConnectorsRequest.ProtoReflect.Descriptor instead.
+func (*ListManagedConnectorsRequest) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{51}
+}
+
+type ListManagedConnectorsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Connectors    []*ManagedConnector    `protobuf:"bytes,1,rep,name=connectors,proto3" json:"connectors,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListManagedConnectorsResponse) Reset() {
+	*x = ListManagedConnectorsResponse{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListManagedConnectorsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListManagedConnectorsResponse) ProtoMessage() {}
+
+func (x *ListManagedConnectorsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListManagedConnectorsResponse.ProtoReflect.Descriptor instead.
+func (*ListManagedConnectorsResponse) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *ListManagedConnectorsResponse) GetConnectors() []*ManagedConnector {
+	if x != nil {
+		return x.Connectors
+	}
+	return nil
+}
+
+// ManagedConnector is an instance with everything the runtime needs to call
+// its service. It carries secrets: only ListManagedConnectors returns it.
+type ManagedConnector struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Instance   *ConnectorInstance     `protobuf:"bytes,1,opt,name=instance,proto3" json:"instance,omitempty"`
+	ServiceUrl string                 `protobuf:"bytes,2,opt,name=service_url,json=serviceUrl,proto3" json:"service_url,omitempty"`
+	// The bearer secret for the service; empty when it takes none.
+	ServiceSecret string `protobuf:"bytes,3,opt,name=service_secret,json=serviceSecret,proto3" json:"service_secret,omitempty"`
+	// The instance's settings with the secrets in them.
+	Settings      *structpb.Struct `protobuf:"bytes,4,opt,name=settings,proto3" json:"settings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ManagedConnector) Reset() {
+	*x = ManagedConnector{}
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ManagedConnector) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ManagedConnector) ProtoMessage() {}
+
+func (x *ManagedConnector) ProtoReflect() protoreflect.Message {
+	mi := &file_knowcel_ingestion_v1_ingestion_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ManagedConnector.ProtoReflect.Descriptor instead.
+func (*ManagedConnector) Descriptor() ([]byte, []int) {
+	return file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *ManagedConnector) GetInstance() *ConnectorInstance {
+	if x != nil {
+		return x.Instance
+	}
+	return nil
+}
+
+func (x *ManagedConnector) GetServiceUrl() string {
+	if x != nil {
+		return x.ServiceUrl
+	}
+	return ""
+}
+
+func (x *ManagedConnector) GetServiceSecret() string {
+	if x != nil {
+		return x.ServiceSecret
+	}
+	return ""
+}
+
+func (x *ManagedConnector) GetSettings() *structpb.Struct {
+	if x != nil {
+		return x.Settings
+	}
+	return nil
+}
+
 var File_knowcel_ingestion_v1_ingestion_proto protoreflect.FileDescriptor
 
 const file_knowcel_ingestion_v1_ingestion_proto_rawDesc = "" +
 	"\n" +
-	"$knowcel/ingestion/v1/ingestion.proto\x12\x14knowcel.ingestion.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1eknowcel/common/v1/common.proto\"\xcc\x03\n" +
+	"$knowcel/ingestion/v1/ingestion.proto\x12\x14knowcel.ingestion.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1eknowcel/common/v1/common.proto\"\xcc\x03\n" +
 	"\x03Job\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1f\n" +
 	"\vdocument_id\x18\x02 \x01(\tR\n" +
@@ -1768,7 +3544,131 @@ const file_knowcel_ingestion_v1_ingestion_proto_rawDesc = "" +
 	"\n" +
 	"source_url\x18\x04 \x01(\tR\tsourceUrl\x12\x1f\n" +
 	"\vexternal_id\x18\x05 \x01(\tR\n" +
-	"externalId*D\n" +
+	"externalId\"\x9e\x04\n" +
+	"\x10ConnectorService\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x10\n" +
+	"\x03url\x18\x03 \x01(\tR\x03url\x12\x12\n" +
+	"\x04kind\x18\x04 \x01(\tR\x04kind\x12 \n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\x18\n" +
+	"\aversion\x18\x06 \x01(\tR\aversion\x12D\n" +
+	"\x06status\x18\a \x01(\x0e2,.knowcel.ingestion.v1.ConnectorServiceStatusR\x06status\x12\x1e\n" +
+	"\n" +
+	"registered\x18\b \x01(\bR\n" +
+	"registered\x12\x1d\n" +
+	"\n" +
+	"allow_http\x18\t \x01(\bR\tallowHttp\x12\"\n" +
+	"\fcapabilities\x18\n" +
+	" \x03(\tR\fcapabilities\x12\x1a\n" +
+	"\bcomplete\x18\v \x01(\bR\bcomplete\x12@\n" +
+	"\x0fsettings_schema\x18\f \x01(\v2\x17.google.protobuf.StructR\x0esettingsSchema\x12;\n" +
+	"\vcreate_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"createTime\x12@\n" +
+	"\x0elast_seen_time\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\flastSeenTime\"W\n" +
+	"\x1eCreateRegistrationTokenRequest\x12\x14\n" +
+	"\x05label\x18\x01 \x01(\tR\x05label\x12\x1f\n" +
+	"\vttl_seconds\x18\x02 \x01(\x05R\n" +
+	"ttlSeconds\"\x84\x01\n" +
+	"\x1fCreateRegistrationTokenResponse\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05token\x18\x02 \x01(\tR\x05token\x12;\n" +
+	"\vexpire_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"expireTime\"0\n" +
+	"\x1eRevokeRegistrationTokenRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"!\n" +
+	"\x1fRevokeRegistrationTokenResponse\"\x1e\n" +
+	"\x1cListConnectorServicesRequest\"c\n" +
+	"\x1dListConnectorServicesResponse\x12B\n" +
+	"\bservices\x18\x01 \x03(\v2&.knowcel.ingestion.v1.ConnectorServiceR\bservices\"O\n" +
+	"\x1eApproveConnectorServiceRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
+	"\n" +
+	"allow_http\x18\x02 \x01(\bR\tallowHttp\"c\n" +
+	"\x1fApproveConnectorServiceResponse\x12@\n" +
+	"\aservice\x18\x01 \x01(\v2&.knowcel.ingestion.v1.ConnectorServiceR\aservice\"/\n" +
+	"\x1dRejectConnectorServiceRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"b\n" +
+	"\x1eRejectConnectorServiceResponse\x12@\n" +
+	"\aservice\x18\x01 \x01(\v2&.knowcel.ingestion.v1.ConnectorServiceR\aservice\"/\n" +
+	"\x1dRemoveConnectorServiceRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\" \n" +
+	"\x1eRemoveConnectorServiceResponse\"e\n" +
+	"\x1aAddConnectorServiceRequest\x12\x10\n" +
+	"\x03url\x18\x01 \x01(\tR\x03url\x12\x16\n" +
+	"\x06secret\x18\x02 \x01(\tR\x06secret\x12\x1d\n" +
+	"\n" +
+	"allow_http\x18\x03 \x01(\bR\tallowHttp\"_\n" +
+	"\x1bAddConnectorServiceResponse\x12@\n" +
+	"\aservice\x18\x01 \x01(\v2&.knowcel.ingestion.v1.ConnectorServiceR\aservice\"\xd4\x03\n" +
+	"\x11ConnectorInstance\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
+	"\n" +
+	"service_id\x18\x02 \x01(\tR\tserviceId\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x19\n" +
+	"\bowner_id\x18\x04 \x01(\tR\aownerId\x12\x16\n" +
+	"\x06public\x18\x05 \x01(\bR\x06public\x12\x19\n" +
+	"\bteam_ids\x18\x06 \x03(\tR\ateamIds\x12\x12\n" +
+	"\x04sync\x18\a \x01(\bR\x04sync\x12\x1f\n" +
+	"\vlive_search\x18\b \x01(\bR\n" +
+	"liveSearch\x12)\n" +
+	"\x10interval_seconds\x18\t \x01(\x05R\x0fintervalSeconds\x123\n" +
+	"\bsettings\x18\n" +
+	" \x01(\v2\x17.google.protobuf.StructR\bsettings\x12\x1f\n" +
+	"\vsecret_keys\x18\v \x03(\tR\n" +
+	"secretKeys\x12;\n" +
+	"\vcreate_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"createTime\x12;\n" +
+	"\vupdate_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"updateTime\"\xf3\x01\n" +
+	"\x15ConnectorInstanceSpec\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
+	"\x06public\x18\x02 \x01(\bR\x06public\x12\x19\n" +
+	"\bteam_ids\x18\x03 \x03(\tR\ateamIds\x12\x12\n" +
+	"\x04sync\x18\x04 \x01(\bR\x04sync\x12\x1f\n" +
+	"\vlive_search\x18\x05 \x01(\bR\n" +
+	"liveSearch\x12)\n" +
+	"\x10interval_seconds\x18\x06 \x01(\x05R\x0fintervalSeconds\x123\n" +
+	"\bsettings\x18\a \x01(\v2\x17.google.protobuf.StructR\bsettings\"\x1f\n" +
+	"\x1dListConnectorInstancesRequest\"g\n" +
+	"\x1eListConnectorInstancesResponse\x12E\n" +
+	"\tinstances\x18\x01 \x03(\v2'.knowcel.ingestion.v1.ConnectorInstanceR\tinstances\"\x80\x01\n" +
+	"\x1eCreateConnectorInstanceRequest\x12\x1d\n" +
+	"\n" +
+	"service_id\x18\x01 \x01(\tR\tserviceId\x12?\n" +
+	"\x04spec\x18\x02 \x01(\v2+.knowcel.ingestion.v1.ConnectorInstanceSpecR\x04spec\"f\n" +
+	"\x1fCreateConnectorInstanceResponse\x12C\n" +
+	"\binstance\x18\x01 \x01(\v2'.knowcel.ingestion.v1.ConnectorInstanceR\binstance\"q\n" +
+	"\x1eUpdateConnectorInstanceRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12?\n" +
+	"\x04spec\x18\x02 \x01(\v2+.knowcel.ingestion.v1.ConnectorInstanceSpecR\x04spec\"f\n" +
+	"\x1fUpdateConnectorInstanceResponse\x12C\n" +
+	"\binstance\x18\x01 \x01(\v2'.knowcel.ingestion.v1.ConnectorInstanceR\binstance\"0\n" +
+	"\x1eDeleteConnectorInstanceRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"!\n" +
+	"\x1fDeleteConnectorInstanceResponse\"\x93\x01\n" +
+	"\x1cTestConnectorInstanceRequest\x12\x1d\n" +
+	"\n" +
+	"service_id\x18\x01 \x01(\tR\tserviceId\x12\x1f\n" +
+	"\vinstance_id\x18\x02 \x01(\tR\n" +
+	"instanceId\x123\n" +
+	"\bsettings\x18\x03 \x01(\v2\x17.google.protobuf.StructR\bsettings\"q\n" +
+	"\x1dTestConnectorInstanceResponse\x12\x0e\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok\x12@\n" +
+	"\bproblems\x18\x02 \x03(\v2$.knowcel.ingestion.v1.SettingProblemR\bproblems\"D\n" +
+	"\x0eSettingProblem\x12\x18\n" +
+	"\asetting\x18\x01 \x01(\tR\asetting\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\x1e\n" +
+	"\x1cListManagedConnectorsRequest\"g\n" +
+	"\x1dListManagedConnectorsResponse\x12F\n" +
+	"\n" +
+	"connectors\x18\x01 \x03(\v2&.knowcel.ingestion.v1.ManagedConnectorR\n" +
+	"connectors\"\xd4\x01\n" +
+	"\x10ManagedConnector\x12C\n" +
+	"\binstance\x18\x01 \x01(\v2'.knowcel.ingestion.v1.ConnectorInstanceR\binstance\x12\x1f\n" +
+	"\vservice_url\x18\x02 \x01(\tR\n" +
+	"serviceUrl\x12%\n" +
+	"\x0eservice_secret\x18\x03 \x01(\tR\rserviceSecret\x123\n" +
+	"\bsettings\x18\x04 \x01(\v2\x17.google.protobuf.StructR\bsettings*D\n" +
 	"\x06Access\x12\x16\n" +
 	"\x12ACCESS_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rACCESS_PUBLIC\x10\x01\x12\x0f\n" +
@@ -1792,7 +3692,12 @@ const file_knowcel_ingestion_v1_ingestion_proto_rawDesc = "" +
 	"\x19CONNECTOR_HEALTH_DEGRADED\x10\x02\x12\x1c\n" +
 	"\x18CONNECTOR_HEALTH_FAILING\x10\x03\x12\x1a\n" +
 	"\x16CONNECTOR_HEALTH_STALE\x10\x04\x12\x1c\n" +
-	"\x18CONNECTOR_HEALTH_UNKNOWN\x10\x052\x8b\b\n" +
+	"\x18CONNECTOR_HEALTH_UNKNOWN\x10\x05*\xb6\x01\n" +
+	"\x16ConnectorServiceStatus\x12(\n" +
+	"$CONNECTOR_SERVICE_STATUS_UNSPECIFIED\x10\x00\x12$\n" +
+	" CONNECTOR_SERVICE_STATUS_PENDING\x10\x01\x12%\n" +
+	"!CONNECTOR_SERVICE_STATUS_APPROVED\x10\x02\x12%\n" +
+	"!CONNECTOR_SERVICE_STATUS_REJECTED\x10\x032\xd8\x15\n" +
 	"\x10IngestionService\x12e\n" +
 	"\fCreateUpload\x12).knowcel.ingestion.v1.CreateUploadRequest\x1a*.knowcel.ingestion.v1.CreateUploadResponse\x12k\n" +
 	"\x0eCompleteUpload\x12+.knowcel.ingestion.v1.CompleteUploadRequest\x1a,.knowcel.ingestion.v1.CompleteUploadResponse\x12h\n" +
@@ -1803,7 +3708,20 @@ const file_knowcel_ingestion_v1_ingestion_proto_rawDesc = "" +
 	"\fReprocessJob\x12).knowcel.ingestion.v1.ReprocessJobRequest\x1a*.knowcel.ingestion.v1.ReprocessJobResponse\x12k\n" +
 	"\x0eListConnectors\x12+.knowcel.ingestion.v1.ListConnectorsRequest\x1a,.knowcel.ingestion.v1.ListConnectorsResponse\x12e\n" +
 	"\fGetConnector\x12).knowcel.ingestion.v1.GetConnectorRequest\x1a*.knowcel.ingestion.v1.GetConnectorResponse\x12q\n" +
-	"\x10SearchConnectors\x12-.knowcel.ingestion.v1.SearchConnectorsRequest\x1a..knowcel.ingestion.v1.SearchConnectorsResponseBTZRgithub.com/ChristophBe/knowcelium/modules/ingestion/api/go/ingestionv1;ingestionv1b\x06proto3"
+	"\x10SearchConnectors\x12-.knowcel.ingestion.v1.SearchConnectorsRequest\x1a..knowcel.ingestion.v1.SearchConnectorsResponse\x12\x86\x01\n" +
+	"\x17CreateRegistrationToken\x124.knowcel.ingestion.v1.CreateRegistrationTokenRequest\x1a5.knowcel.ingestion.v1.CreateRegistrationTokenResponse\x12\x86\x01\n" +
+	"\x17RevokeRegistrationToken\x124.knowcel.ingestion.v1.RevokeRegistrationTokenRequest\x1a5.knowcel.ingestion.v1.RevokeRegistrationTokenResponse\x12\x80\x01\n" +
+	"\x15ListConnectorServices\x122.knowcel.ingestion.v1.ListConnectorServicesRequest\x1a3.knowcel.ingestion.v1.ListConnectorServicesResponse\x12\x86\x01\n" +
+	"\x17ApproveConnectorService\x124.knowcel.ingestion.v1.ApproveConnectorServiceRequest\x1a5.knowcel.ingestion.v1.ApproveConnectorServiceResponse\x12\x83\x01\n" +
+	"\x16RejectConnectorService\x123.knowcel.ingestion.v1.RejectConnectorServiceRequest\x1a4.knowcel.ingestion.v1.RejectConnectorServiceResponse\x12\x83\x01\n" +
+	"\x16RemoveConnectorService\x123.knowcel.ingestion.v1.RemoveConnectorServiceRequest\x1a4.knowcel.ingestion.v1.RemoveConnectorServiceResponse\x12z\n" +
+	"\x13AddConnectorService\x120.knowcel.ingestion.v1.AddConnectorServiceRequest\x1a1.knowcel.ingestion.v1.AddConnectorServiceResponse\x12\x83\x01\n" +
+	"\x16ListConnectorInstances\x123.knowcel.ingestion.v1.ListConnectorInstancesRequest\x1a4.knowcel.ingestion.v1.ListConnectorInstancesResponse\x12\x86\x01\n" +
+	"\x17CreateConnectorInstance\x124.knowcel.ingestion.v1.CreateConnectorInstanceRequest\x1a5.knowcel.ingestion.v1.CreateConnectorInstanceResponse\x12\x86\x01\n" +
+	"\x17UpdateConnectorInstance\x124.knowcel.ingestion.v1.UpdateConnectorInstanceRequest\x1a5.knowcel.ingestion.v1.UpdateConnectorInstanceResponse\x12\x86\x01\n" +
+	"\x17DeleteConnectorInstance\x124.knowcel.ingestion.v1.DeleteConnectorInstanceRequest\x1a5.knowcel.ingestion.v1.DeleteConnectorInstanceResponse\x12\x80\x01\n" +
+	"\x15TestConnectorInstance\x122.knowcel.ingestion.v1.TestConnectorInstanceRequest\x1a3.knowcel.ingestion.v1.TestConnectorInstanceResponse\x12\x80\x01\n" +
+	"\x15ListManagedConnectors\x122.knowcel.ingestion.v1.ListManagedConnectorsRequest\x1a3.knowcel.ingestion.v1.ListManagedConnectorsResponseBTZRgithub.com/ChristophBe/knowcelium/modules/ingestion/api/go/ingestionv1;ingestionv1b\x06proto3"
 
 var (
 	file_knowcel_ingestion_v1_ingestion_proto_rawDescOnce sync.Once
@@ -1817,87 +3735,169 @@ func file_knowcel_ingestion_v1_ingestion_proto_rawDescGZIP() []byte {
 	return file_knowcel_ingestion_v1_ingestion_proto_rawDescData
 }
 
-var file_knowcel_ingestion_v1_ingestion_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_knowcel_ingestion_v1_ingestion_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_knowcel_ingestion_v1_ingestion_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_knowcel_ingestion_v1_ingestion_proto_msgTypes = make([]protoimpl.MessageInfo, 54)
 var file_knowcel_ingestion_v1_ingestion_proto_goTypes = []any{
-	(Access)(0),                      // 0: knowcel.ingestion.v1.Access
-	(JobStatus)(0),                   // 1: knowcel.ingestion.v1.JobStatus
-	(JobStage)(0),                    // 2: knowcel.ingestion.v1.JobStage
-	(ConnectorHealth)(0),             // 3: knowcel.ingestion.v1.ConnectorHealth
-	(*Job)(nil),                      // 4: knowcel.ingestion.v1.Job
-	(*CreateUploadRequest)(nil),      // 5: knowcel.ingestion.v1.CreateUploadRequest
-	(*CreateUploadResponse)(nil),     // 6: knowcel.ingestion.v1.CreateUploadResponse
-	(*ReplaceUploadRequest)(nil),     // 7: knowcel.ingestion.v1.ReplaceUploadRequest
-	(*ReplaceUploadResponse)(nil),    // 8: knowcel.ingestion.v1.ReplaceUploadResponse
-	(*CompleteUploadRequest)(nil),    // 9: knowcel.ingestion.v1.CompleteUploadRequest
-	(*CompleteUploadResponse)(nil),   // 10: knowcel.ingestion.v1.CompleteUploadResponse
-	(*GetJobRequest)(nil),            // 11: knowcel.ingestion.v1.GetJobRequest
-	(*GetJobResponse)(nil),           // 12: knowcel.ingestion.v1.GetJobResponse
-	(*ListJobsRequest)(nil),          // 13: knowcel.ingestion.v1.ListJobsRequest
-	(*ListJobsResponse)(nil),         // 14: knowcel.ingestion.v1.ListJobsResponse
-	(*WatchJobRequest)(nil),          // 15: knowcel.ingestion.v1.WatchJobRequest
-	(*WatchJobResponse)(nil),         // 16: knowcel.ingestion.v1.WatchJobResponse
-	(*ReprocessJobRequest)(nil),      // 17: knowcel.ingestion.v1.ReprocessJobRequest
-	(*ReprocessJobResponse)(nil),     // 18: knowcel.ingestion.v1.ReprocessJobResponse
-	(*Connector)(nil),                // 19: knowcel.ingestion.v1.Connector
-	(*ListConnectorsRequest)(nil),    // 20: knowcel.ingestion.v1.ListConnectorsRequest
-	(*ListConnectorsResponse)(nil),   // 21: knowcel.ingestion.v1.ListConnectorsResponse
-	(*GetConnectorRequest)(nil),      // 22: knowcel.ingestion.v1.GetConnectorRequest
-	(*GetConnectorResponse)(nil),     // 23: knowcel.ingestion.v1.GetConnectorResponse
-	(*SearchConnectorsRequest)(nil),  // 24: knowcel.ingestion.v1.SearchConnectorsRequest
-	(*SearchConnectorsResponse)(nil), // 25: knowcel.ingestion.v1.SearchConnectorsResponse
-	(*ConnectorSnippet)(nil),         // 26: knowcel.ingestion.v1.ConnectorSnippet
-	(*timestamppb.Timestamp)(nil),    // 27: google.protobuf.Timestamp
-	(*commonv1.PageRequest)(nil),     // 28: knowcel.common.v1.PageRequest
-	(*commonv1.PageResponse)(nil),    // 29: knowcel.common.v1.PageResponse
+	(Access)(0),                             // 0: knowcel.ingestion.v1.Access
+	(JobStatus)(0),                          // 1: knowcel.ingestion.v1.JobStatus
+	(JobStage)(0),                           // 2: knowcel.ingestion.v1.JobStage
+	(ConnectorHealth)(0),                    // 3: knowcel.ingestion.v1.ConnectorHealth
+	(ConnectorServiceStatus)(0),             // 4: knowcel.ingestion.v1.ConnectorServiceStatus
+	(*Job)(nil),                             // 5: knowcel.ingestion.v1.Job
+	(*CreateUploadRequest)(nil),             // 6: knowcel.ingestion.v1.CreateUploadRequest
+	(*CreateUploadResponse)(nil),            // 7: knowcel.ingestion.v1.CreateUploadResponse
+	(*ReplaceUploadRequest)(nil),            // 8: knowcel.ingestion.v1.ReplaceUploadRequest
+	(*ReplaceUploadResponse)(nil),           // 9: knowcel.ingestion.v1.ReplaceUploadResponse
+	(*CompleteUploadRequest)(nil),           // 10: knowcel.ingestion.v1.CompleteUploadRequest
+	(*CompleteUploadResponse)(nil),          // 11: knowcel.ingestion.v1.CompleteUploadResponse
+	(*GetJobRequest)(nil),                   // 12: knowcel.ingestion.v1.GetJobRequest
+	(*GetJobResponse)(nil),                  // 13: knowcel.ingestion.v1.GetJobResponse
+	(*ListJobsRequest)(nil),                 // 14: knowcel.ingestion.v1.ListJobsRequest
+	(*ListJobsResponse)(nil),                // 15: knowcel.ingestion.v1.ListJobsResponse
+	(*WatchJobRequest)(nil),                 // 16: knowcel.ingestion.v1.WatchJobRequest
+	(*WatchJobResponse)(nil),                // 17: knowcel.ingestion.v1.WatchJobResponse
+	(*ReprocessJobRequest)(nil),             // 18: knowcel.ingestion.v1.ReprocessJobRequest
+	(*ReprocessJobResponse)(nil),            // 19: knowcel.ingestion.v1.ReprocessJobResponse
+	(*Connector)(nil),                       // 20: knowcel.ingestion.v1.Connector
+	(*ListConnectorsRequest)(nil),           // 21: knowcel.ingestion.v1.ListConnectorsRequest
+	(*ListConnectorsResponse)(nil),          // 22: knowcel.ingestion.v1.ListConnectorsResponse
+	(*GetConnectorRequest)(nil),             // 23: knowcel.ingestion.v1.GetConnectorRequest
+	(*GetConnectorResponse)(nil),            // 24: knowcel.ingestion.v1.GetConnectorResponse
+	(*SearchConnectorsRequest)(nil),         // 25: knowcel.ingestion.v1.SearchConnectorsRequest
+	(*SearchConnectorsResponse)(nil),        // 26: knowcel.ingestion.v1.SearchConnectorsResponse
+	(*ConnectorSnippet)(nil),                // 27: knowcel.ingestion.v1.ConnectorSnippet
+	(*ConnectorService)(nil),                // 28: knowcel.ingestion.v1.ConnectorService
+	(*CreateRegistrationTokenRequest)(nil),  // 29: knowcel.ingestion.v1.CreateRegistrationTokenRequest
+	(*CreateRegistrationTokenResponse)(nil), // 30: knowcel.ingestion.v1.CreateRegistrationTokenResponse
+	(*RevokeRegistrationTokenRequest)(nil),  // 31: knowcel.ingestion.v1.RevokeRegistrationTokenRequest
+	(*RevokeRegistrationTokenResponse)(nil), // 32: knowcel.ingestion.v1.RevokeRegistrationTokenResponse
+	(*ListConnectorServicesRequest)(nil),    // 33: knowcel.ingestion.v1.ListConnectorServicesRequest
+	(*ListConnectorServicesResponse)(nil),   // 34: knowcel.ingestion.v1.ListConnectorServicesResponse
+	(*ApproveConnectorServiceRequest)(nil),  // 35: knowcel.ingestion.v1.ApproveConnectorServiceRequest
+	(*ApproveConnectorServiceResponse)(nil), // 36: knowcel.ingestion.v1.ApproveConnectorServiceResponse
+	(*RejectConnectorServiceRequest)(nil),   // 37: knowcel.ingestion.v1.RejectConnectorServiceRequest
+	(*RejectConnectorServiceResponse)(nil),  // 38: knowcel.ingestion.v1.RejectConnectorServiceResponse
+	(*RemoveConnectorServiceRequest)(nil),   // 39: knowcel.ingestion.v1.RemoveConnectorServiceRequest
+	(*RemoveConnectorServiceResponse)(nil),  // 40: knowcel.ingestion.v1.RemoveConnectorServiceResponse
+	(*AddConnectorServiceRequest)(nil),      // 41: knowcel.ingestion.v1.AddConnectorServiceRequest
+	(*AddConnectorServiceResponse)(nil),     // 42: knowcel.ingestion.v1.AddConnectorServiceResponse
+	(*ConnectorInstance)(nil),               // 43: knowcel.ingestion.v1.ConnectorInstance
+	(*ConnectorInstanceSpec)(nil),           // 44: knowcel.ingestion.v1.ConnectorInstanceSpec
+	(*ListConnectorInstancesRequest)(nil),   // 45: knowcel.ingestion.v1.ListConnectorInstancesRequest
+	(*ListConnectorInstancesResponse)(nil),  // 46: knowcel.ingestion.v1.ListConnectorInstancesResponse
+	(*CreateConnectorInstanceRequest)(nil),  // 47: knowcel.ingestion.v1.CreateConnectorInstanceRequest
+	(*CreateConnectorInstanceResponse)(nil), // 48: knowcel.ingestion.v1.CreateConnectorInstanceResponse
+	(*UpdateConnectorInstanceRequest)(nil),  // 49: knowcel.ingestion.v1.UpdateConnectorInstanceRequest
+	(*UpdateConnectorInstanceResponse)(nil), // 50: knowcel.ingestion.v1.UpdateConnectorInstanceResponse
+	(*DeleteConnectorInstanceRequest)(nil),  // 51: knowcel.ingestion.v1.DeleteConnectorInstanceRequest
+	(*DeleteConnectorInstanceResponse)(nil), // 52: knowcel.ingestion.v1.DeleteConnectorInstanceResponse
+	(*TestConnectorInstanceRequest)(nil),    // 53: knowcel.ingestion.v1.TestConnectorInstanceRequest
+	(*TestConnectorInstanceResponse)(nil),   // 54: knowcel.ingestion.v1.TestConnectorInstanceResponse
+	(*SettingProblem)(nil),                  // 55: knowcel.ingestion.v1.SettingProblem
+	(*ListManagedConnectorsRequest)(nil),    // 56: knowcel.ingestion.v1.ListManagedConnectorsRequest
+	(*ListManagedConnectorsResponse)(nil),   // 57: knowcel.ingestion.v1.ListManagedConnectorsResponse
+	(*ManagedConnector)(nil),                // 58: knowcel.ingestion.v1.ManagedConnector
+	(*timestamppb.Timestamp)(nil),           // 59: google.protobuf.Timestamp
+	(*commonv1.PageRequest)(nil),            // 60: knowcel.common.v1.PageRequest
+	(*commonv1.PageResponse)(nil),           // 61: knowcel.common.v1.PageResponse
+	(*structpb.Struct)(nil),                 // 62: google.protobuf.Struct
 }
 var file_knowcel_ingestion_v1_ingestion_proto_depIdxs = []int32{
 	1,  // 0: knowcel.ingestion.v1.Job.status:type_name -> knowcel.ingestion.v1.JobStatus
-	27, // 1: knowcel.ingestion.v1.Job.create_time:type_name -> google.protobuf.Timestamp
-	27, // 2: knowcel.ingestion.v1.Job.update_time:type_name -> google.protobuf.Timestamp
+	59, // 1: knowcel.ingestion.v1.Job.create_time:type_name -> google.protobuf.Timestamp
+	59, // 2: knowcel.ingestion.v1.Job.update_time:type_name -> google.protobuf.Timestamp
 	2,  // 3: knowcel.ingestion.v1.Job.stage:type_name -> knowcel.ingestion.v1.JobStage
 	0,  // 4: knowcel.ingestion.v1.CreateUploadRequest.access:type_name -> knowcel.ingestion.v1.Access
-	4,  // 5: knowcel.ingestion.v1.CreateUploadResponse.job:type_name -> knowcel.ingestion.v1.Job
-	4,  // 6: knowcel.ingestion.v1.ReplaceUploadResponse.job:type_name -> knowcel.ingestion.v1.Job
-	4,  // 7: knowcel.ingestion.v1.CompleteUploadResponse.job:type_name -> knowcel.ingestion.v1.Job
-	4,  // 8: knowcel.ingestion.v1.GetJobResponse.job:type_name -> knowcel.ingestion.v1.Job
-	28, // 9: knowcel.ingestion.v1.ListJobsRequest.page:type_name -> knowcel.common.v1.PageRequest
-	4,  // 10: knowcel.ingestion.v1.ListJobsResponse.jobs:type_name -> knowcel.ingestion.v1.Job
-	29, // 11: knowcel.ingestion.v1.ListJobsResponse.page:type_name -> knowcel.common.v1.PageResponse
-	4,  // 12: knowcel.ingestion.v1.WatchJobResponse.job:type_name -> knowcel.ingestion.v1.Job
-	4,  // 13: knowcel.ingestion.v1.ReprocessJobResponse.job:type_name -> knowcel.ingestion.v1.Job
+	5,  // 5: knowcel.ingestion.v1.CreateUploadResponse.job:type_name -> knowcel.ingestion.v1.Job
+	5,  // 6: knowcel.ingestion.v1.ReplaceUploadResponse.job:type_name -> knowcel.ingestion.v1.Job
+	5,  // 7: knowcel.ingestion.v1.CompleteUploadResponse.job:type_name -> knowcel.ingestion.v1.Job
+	5,  // 8: knowcel.ingestion.v1.GetJobResponse.job:type_name -> knowcel.ingestion.v1.Job
+	60, // 9: knowcel.ingestion.v1.ListJobsRequest.page:type_name -> knowcel.common.v1.PageRequest
+	5,  // 10: knowcel.ingestion.v1.ListJobsResponse.jobs:type_name -> knowcel.ingestion.v1.Job
+	61, // 11: knowcel.ingestion.v1.ListJobsResponse.page:type_name -> knowcel.common.v1.PageResponse
+	5,  // 12: knowcel.ingestion.v1.WatchJobResponse.job:type_name -> knowcel.ingestion.v1.Job
+	5,  // 13: knowcel.ingestion.v1.ReprocessJobResponse.job:type_name -> knowcel.ingestion.v1.Job
 	3,  // 14: knowcel.ingestion.v1.Connector.health:type_name -> knowcel.ingestion.v1.ConnectorHealth
-	27, // 15: knowcel.ingestion.v1.Connector.last_sync_start_time:type_name -> google.protobuf.Timestamp
-	27, // 16: knowcel.ingestion.v1.Connector.last_sync_end_time:type_name -> google.protobuf.Timestamp
-	27, // 17: knowcel.ingestion.v1.Connector.last_success_time:type_name -> google.protobuf.Timestamp
-	19, // 18: knowcel.ingestion.v1.ListConnectorsResponse.connectors:type_name -> knowcel.ingestion.v1.Connector
-	19, // 19: knowcel.ingestion.v1.GetConnectorResponse.connector:type_name -> knowcel.ingestion.v1.Connector
-	26, // 20: knowcel.ingestion.v1.SearchConnectorsResponse.snippets:type_name -> knowcel.ingestion.v1.ConnectorSnippet
-	5,  // 21: knowcel.ingestion.v1.IngestionService.CreateUpload:input_type -> knowcel.ingestion.v1.CreateUploadRequest
-	9,  // 22: knowcel.ingestion.v1.IngestionService.CompleteUpload:input_type -> knowcel.ingestion.v1.CompleteUploadRequest
-	7,  // 23: knowcel.ingestion.v1.IngestionService.ReplaceUpload:input_type -> knowcel.ingestion.v1.ReplaceUploadRequest
-	11, // 24: knowcel.ingestion.v1.IngestionService.GetJob:input_type -> knowcel.ingestion.v1.GetJobRequest
-	13, // 25: knowcel.ingestion.v1.IngestionService.ListJobs:input_type -> knowcel.ingestion.v1.ListJobsRequest
-	15, // 26: knowcel.ingestion.v1.IngestionService.WatchJob:input_type -> knowcel.ingestion.v1.WatchJobRequest
-	17, // 27: knowcel.ingestion.v1.IngestionService.ReprocessJob:input_type -> knowcel.ingestion.v1.ReprocessJobRequest
-	20, // 28: knowcel.ingestion.v1.IngestionService.ListConnectors:input_type -> knowcel.ingestion.v1.ListConnectorsRequest
-	22, // 29: knowcel.ingestion.v1.IngestionService.GetConnector:input_type -> knowcel.ingestion.v1.GetConnectorRequest
-	24, // 30: knowcel.ingestion.v1.IngestionService.SearchConnectors:input_type -> knowcel.ingestion.v1.SearchConnectorsRequest
-	6,  // 31: knowcel.ingestion.v1.IngestionService.CreateUpload:output_type -> knowcel.ingestion.v1.CreateUploadResponse
-	10, // 32: knowcel.ingestion.v1.IngestionService.CompleteUpload:output_type -> knowcel.ingestion.v1.CompleteUploadResponse
-	8,  // 33: knowcel.ingestion.v1.IngestionService.ReplaceUpload:output_type -> knowcel.ingestion.v1.ReplaceUploadResponse
-	12, // 34: knowcel.ingestion.v1.IngestionService.GetJob:output_type -> knowcel.ingestion.v1.GetJobResponse
-	14, // 35: knowcel.ingestion.v1.IngestionService.ListJobs:output_type -> knowcel.ingestion.v1.ListJobsResponse
-	16, // 36: knowcel.ingestion.v1.IngestionService.WatchJob:output_type -> knowcel.ingestion.v1.WatchJobResponse
-	18, // 37: knowcel.ingestion.v1.IngestionService.ReprocessJob:output_type -> knowcel.ingestion.v1.ReprocessJobResponse
-	21, // 38: knowcel.ingestion.v1.IngestionService.ListConnectors:output_type -> knowcel.ingestion.v1.ListConnectorsResponse
-	23, // 39: knowcel.ingestion.v1.IngestionService.GetConnector:output_type -> knowcel.ingestion.v1.GetConnectorResponse
-	25, // 40: knowcel.ingestion.v1.IngestionService.SearchConnectors:output_type -> knowcel.ingestion.v1.SearchConnectorsResponse
-	31, // [31:41] is the sub-list for method output_type
-	21, // [21:31] is the sub-list for method input_type
-	21, // [21:21] is the sub-list for extension type_name
-	21, // [21:21] is the sub-list for extension extendee
-	0,  // [0:21] is the sub-list for field type_name
+	59, // 15: knowcel.ingestion.v1.Connector.last_sync_start_time:type_name -> google.protobuf.Timestamp
+	59, // 16: knowcel.ingestion.v1.Connector.last_sync_end_time:type_name -> google.protobuf.Timestamp
+	59, // 17: knowcel.ingestion.v1.Connector.last_success_time:type_name -> google.protobuf.Timestamp
+	20, // 18: knowcel.ingestion.v1.ListConnectorsResponse.connectors:type_name -> knowcel.ingestion.v1.Connector
+	20, // 19: knowcel.ingestion.v1.GetConnectorResponse.connector:type_name -> knowcel.ingestion.v1.Connector
+	27, // 20: knowcel.ingestion.v1.SearchConnectorsResponse.snippets:type_name -> knowcel.ingestion.v1.ConnectorSnippet
+	4,  // 21: knowcel.ingestion.v1.ConnectorService.status:type_name -> knowcel.ingestion.v1.ConnectorServiceStatus
+	62, // 22: knowcel.ingestion.v1.ConnectorService.settings_schema:type_name -> google.protobuf.Struct
+	59, // 23: knowcel.ingestion.v1.ConnectorService.create_time:type_name -> google.protobuf.Timestamp
+	59, // 24: knowcel.ingestion.v1.ConnectorService.last_seen_time:type_name -> google.protobuf.Timestamp
+	59, // 25: knowcel.ingestion.v1.CreateRegistrationTokenResponse.expire_time:type_name -> google.protobuf.Timestamp
+	28, // 26: knowcel.ingestion.v1.ListConnectorServicesResponse.services:type_name -> knowcel.ingestion.v1.ConnectorService
+	28, // 27: knowcel.ingestion.v1.ApproveConnectorServiceResponse.service:type_name -> knowcel.ingestion.v1.ConnectorService
+	28, // 28: knowcel.ingestion.v1.RejectConnectorServiceResponse.service:type_name -> knowcel.ingestion.v1.ConnectorService
+	28, // 29: knowcel.ingestion.v1.AddConnectorServiceResponse.service:type_name -> knowcel.ingestion.v1.ConnectorService
+	62, // 30: knowcel.ingestion.v1.ConnectorInstance.settings:type_name -> google.protobuf.Struct
+	59, // 31: knowcel.ingestion.v1.ConnectorInstance.create_time:type_name -> google.protobuf.Timestamp
+	59, // 32: knowcel.ingestion.v1.ConnectorInstance.update_time:type_name -> google.protobuf.Timestamp
+	62, // 33: knowcel.ingestion.v1.ConnectorInstanceSpec.settings:type_name -> google.protobuf.Struct
+	43, // 34: knowcel.ingestion.v1.ListConnectorInstancesResponse.instances:type_name -> knowcel.ingestion.v1.ConnectorInstance
+	44, // 35: knowcel.ingestion.v1.CreateConnectorInstanceRequest.spec:type_name -> knowcel.ingestion.v1.ConnectorInstanceSpec
+	43, // 36: knowcel.ingestion.v1.CreateConnectorInstanceResponse.instance:type_name -> knowcel.ingestion.v1.ConnectorInstance
+	44, // 37: knowcel.ingestion.v1.UpdateConnectorInstanceRequest.spec:type_name -> knowcel.ingestion.v1.ConnectorInstanceSpec
+	43, // 38: knowcel.ingestion.v1.UpdateConnectorInstanceResponse.instance:type_name -> knowcel.ingestion.v1.ConnectorInstance
+	62, // 39: knowcel.ingestion.v1.TestConnectorInstanceRequest.settings:type_name -> google.protobuf.Struct
+	55, // 40: knowcel.ingestion.v1.TestConnectorInstanceResponse.problems:type_name -> knowcel.ingestion.v1.SettingProblem
+	58, // 41: knowcel.ingestion.v1.ListManagedConnectorsResponse.connectors:type_name -> knowcel.ingestion.v1.ManagedConnector
+	43, // 42: knowcel.ingestion.v1.ManagedConnector.instance:type_name -> knowcel.ingestion.v1.ConnectorInstance
+	62, // 43: knowcel.ingestion.v1.ManagedConnector.settings:type_name -> google.protobuf.Struct
+	6,  // 44: knowcel.ingestion.v1.IngestionService.CreateUpload:input_type -> knowcel.ingestion.v1.CreateUploadRequest
+	10, // 45: knowcel.ingestion.v1.IngestionService.CompleteUpload:input_type -> knowcel.ingestion.v1.CompleteUploadRequest
+	8,  // 46: knowcel.ingestion.v1.IngestionService.ReplaceUpload:input_type -> knowcel.ingestion.v1.ReplaceUploadRequest
+	12, // 47: knowcel.ingestion.v1.IngestionService.GetJob:input_type -> knowcel.ingestion.v1.GetJobRequest
+	14, // 48: knowcel.ingestion.v1.IngestionService.ListJobs:input_type -> knowcel.ingestion.v1.ListJobsRequest
+	16, // 49: knowcel.ingestion.v1.IngestionService.WatchJob:input_type -> knowcel.ingestion.v1.WatchJobRequest
+	18, // 50: knowcel.ingestion.v1.IngestionService.ReprocessJob:input_type -> knowcel.ingestion.v1.ReprocessJobRequest
+	21, // 51: knowcel.ingestion.v1.IngestionService.ListConnectors:input_type -> knowcel.ingestion.v1.ListConnectorsRequest
+	23, // 52: knowcel.ingestion.v1.IngestionService.GetConnector:input_type -> knowcel.ingestion.v1.GetConnectorRequest
+	25, // 53: knowcel.ingestion.v1.IngestionService.SearchConnectors:input_type -> knowcel.ingestion.v1.SearchConnectorsRequest
+	29, // 54: knowcel.ingestion.v1.IngestionService.CreateRegistrationToken:input_type -> knowcel.ingestion.v1.CreateRegistrationTokenRequest
+	31, // 55: knowcel.ingestion.v1.IngestionService.RevokeRegistrationToken:input_type -> knowcel.ingestion.v1.RevokeRegistrationTokenRequest
+	33, // 56: knowcel.ingestion.v1.IngestionService.ListConnectorServices:input_type -> knowcel.ingestion.v1.ListConnectorServicesRequest
+	35, // 57: knowcel.ingestion.v1.IngestionService.ApproveConnectorService:input_type -> knowcel.ingestion.v1.ApproveConnectorServiceRequest
+	37, // 58: knowcel.ingestion.v1.IngestionService.RejectConnectorService:input_type -> knowcel.ingestion.v1.RejectConnectorServiceRequest
+	39, // 59: knowcel.ingestion.v1.IngestionService.RemoveConnectorService:input_type -> knowcel.ingestion.v1.RemoveConnectorServiceRequest
+	41, // 60: knowcel.ingestion.v1.IngestionService.AddConnectorService:input_type -> knowcel.ingestion.v1.AddConnectorServiceRequest
+	45, // 61: knowcel.ingestion.v1.IngestionService.ListConnectorInstances:input_type -> knowcel.ingestion.v1.ListConnectorInstancesRequest
+	47, // 62: knowcel.ingestion.v1.IngestionService.CreateConnectorInstance:input_type -> knowcel.ingestion.v1.CreateConnectorInstanceRequest
+	49, // 63: knowcel.ingestion.v1.IngestionService.UpdateConnectorInstance:input_type -> knowcel.ingestion.v1.UpdateConnectorInstanceRequest
+	51, // 64: knowcel.ingestion.v1.IngestionService.DeleteConnectorInstance:input_type -> knowcel.ingestion.v1.DeleteConnectorInstanceRequest
+	53, // 65: knowcel.ingestion.v1.IngestionService.TestConnectorInstance:input_type -> knowcel.ingestion.v1.TestConnectorInstanceRequest
+	56, // 66: knowcel.ingestion.v1.IngestionService.ListManagedConnectors:input_type -> knowcel.ingestion.v1.ListManagedConnectorsRequest
+	7,  // 67: knowcel.ingestion.v1.IngestionService.CreateUpload:output_type -> knowcel.ingestion.v1.CreateUploadResponse
+	11, // 68: knowcel.ingestion.v1.IngestionService.CompleteUpload:output_type -> knowcel.ingestion.v1.CompleteUploadResponse
+	9,  // 69: knowcel.ingestion.v1.IngestionService.ReplaceUpload:output_type -> knowcel.ingestion.v1.ReplaceUploadResponse
+	13, // 70: knowcel.ingestion.v1.IngestionService.GetJob:output_type -> knowcel.ingestion.v1.GetJobResponse
+	15, // 71: knowcel.ingestion.v1.IngestionService.ListJobs:output_type -> knowcel.ingestion.v1.ListJobsResponse
+	17, // 72: knowcel.ingestion.v1.IngestionService.WatchJob:output_type -> knowcel.ingestion.v1.WatchJobResponse
+	19, // 73: knowcel.ingestion.v1.IngestionService.ReprocessJob:output_type -> knowcel.ingestion.v1.ReprocessJobResponse
+	22, // 74: knowcel.ingestion.v1.IngestionService.ListConnectors:output_type -> knowcel.ingestion.v1.ListConnectorsResponse
+	24, // 75: knowcel.ingestion.v1.IngestionService.GetConnector:output_type -> knowcel.ingestion.v1.GetConnectorResponse
+	26, // 76: knowcel.ingestion.v1.IngestionService.SearchConnectors:output_type -> knowcel.ingestion.v1.SearchConnectorsResponse
+	30, // 77: knowcel.ingestion.v1.IngestionService.CreateRegistrationToken:output_type -> knowcel.ingestion.v1.CreateRegistrationTokenResponse
+	32, // 78: knowcel.ingestion.v1.IngestionService.RevokeRegistrationToken:output_type -> knowcel.ingestion.v1.RevokeRegistrationTokenResponse
+	34, // 79: knowcel.ingestion.v1.IngestionService.ListConnectorServices:output_type -> knowcel.ingestion.v1.ListConnectorServicesResponse
+	36, // 80: knowcel.ingestion.v1.IngestionService.ApproveConnectorService:output_type -> knowcel.ingestion.v1.ApproveConnectorServiceResponse
+	38, // 81: knowcel.ingestion.v1.IngestionService.RejectConnectorService:output_type -> knowcel.ingestion.v1.RejectConnectorServiceResponse
+	40, // 82: knowcel.ingestion.v1.IngestionService.RemoveConnectorService:output_type -> knowcel.ingestion.v1.RemoveConnectorServiceResponse
+	42, // 83: knowcel.ingestion.v1.IngestionService.AddConnectorService:output_type -> knowcel.ingestion.v1.AddConnectorServiceResponse
+	46, // 84: knowcel.ingestion.v1.IngestionService.ListConnectorInstances:output_type -> knowcel.ingestion.v1.ListConnectorInstancesResponse
+	48, // 85: knowcel.ingestion.v1.IngestionService.CreateConnectorInstance:output_type -> knowcel.ingestion.v1.CreateConnectorInstanceResponse
+	50, // 86: knowcel.ingestion.v1.IngestionService.UpdateConnectorInstance:output_type -> knowcel.ingestion.v1.UpdateConnectorInstanceResponse
+	52, // 87: knowcel.ingestion.v1.IngestionService.DeleteConnectorInstance:output_type -> knowcel.ingestion.v1.DeleteConnectorInstanceResponse
+	54, // 88: knowcel.ingestion.v1.IngestionService.TestConnectorInstance:output_type -> knowcel.ingestion.v1.TestConnectorInstanceResponse
+	57, // 89: knowcel.ingestion.v1.IngestionService.ListManagedConnectors:output_type -> knowcel.ingestion.v1.ListManagedConnectorsResponse
+	67, // [67:90] is the sub-list for method output_type
+	44, // [44:67] is the sub-list for method input_type
+	44, // [44:44] is the sub-list for extension type_name
+	44, // [44:44] is the sub-list for extension extendee
+	0,  // [0:44] is the sub-list for field type_name
 }
 
 func init() { file_knowcel_ingestion_v1_ingestion_proto_init() }
@@ -1910,8 +3910,8 @@ func file_knowcel_ingestion_v1_ingestion_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_knowcel_ingestion_v1_ingestion_proto_rawDesc), len(file_knowcel_ingestion_v1_ingestion_proto_rawDesc)),
-			NumEnums:      4,
-			NumMessages:   23,
+			NumEnums:      5,
+			NumMessages:   54,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

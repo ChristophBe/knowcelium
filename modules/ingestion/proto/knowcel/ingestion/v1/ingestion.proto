@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package knowcel.ingestion.v1;
 
+import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
 import "knowcel/common/v1/common.proto";
 
@@ -54,6 +55,51 @@ service IngestionService {
   // the connector runtime (the ingestion worker) is not running, which callers
   // treat as "no connector snippets".
   rpc SearchConnectors(SearchConnectorsRequest) returns (SearchConnectorsResponse);
+  // CreateRegistrationToken issues a single-use token a connector service
+  // presents to POST /v1/register (docs/operations/connectors.md). The token
+  // is returned once and stored hashed. Platform admins only, as are the
+  // other registry RPCs below.
+  rpc CreateRegistrationToken(CreateRegistrationTokenRequest) returns (CreateRegistrationTokenResponse);
+  // RevokeRegistrationToken makes an unused token unusable (NOT_FOUND when
+  // none has the id).
+  rpc RevokeRegistrationToken(RevokeRegistrationTokenRequest) returns (RevokeRegistrationTokenResponse);
+  // ListConnectorServices returns the registered and added connector services,
+  // pending ones first.
+  rpc ListConnectorServices(ListConnectorServicesRequest) returns (ListConnectorServicesResponse);
+  // ApproveConnectorService accepts a pending service. It then gets a secret
+  // for Knowcelium's calls, which it receives with its next heartbeat. A
+  // service whose address is http needs allow_http; link-local and metadata
+  // addresses are always refused.
+  rpc ApproveConnectorService(ApproveConnectorServiceRequest) returns (ApproveConnectorServiceResponse);
+  // RejectConnectorService refuses a pending service; it can register again
+  // with a new token after it was removed.
+  rpc RejectConnectorService(RejectConnectorServiceRequest) returns (RejectConnectorServiceResponse);
+  // RemoveConnectorService forgets a service and deletes its instances.
+  rpc RemoveConnectorService(RemoveConnectorServiceRequest) returns (RemoveConnectorServiceResponse);
+  // AddConnectorService adds a service by its URL: Knowcelium fetches its
+  // /v1/info (with the secret, when given) and the service is approved at once.
+  // INVALID_ARGUMENT with a field violation when the URL is refused or the
+  // service does not answer as a connector service.
+  rpc AddConnectorService(AddConnectorServiceRequest) returns (AddConnectorServiceResponse);
+  // ListConnectorInstances returns the configured instances, without secrets.
+  rpc ListConnectorInstances(ListConnectorInstancesRequest) returns (ListConnectorInstancesResponse);
+  // CreateConnectorInstance configures an instance of an approved service.
+  // The settings are validated against the service's settings schema (a
+  // violation per setting); properties the schema marks writeOnly are stored
+  // encrypted and never returned.
+  rpc CreateConnectorInstance(CreateConnectorInstanceRequest) returns (CreateConnectorInstanceResponse);
+  // UpdateConnectorInstance changes an instance. Settings replace the stored
+  // ones; a secret left out keeps its stored value.
+  rpc UpdateConnectorInstance(UpdateConnectorInstanceRequest) returns (UpdateConnectorInstanceResponse);
+  rpc DeleteConnectorInstance(DeleteConnectorInstanceRequest) returns (DeleteConnectorInstanceResponse);
+  // TestConnectorInstance asks the service to validate settings, without
+  // storing anything. A failed test is a normal answer (ok = false) whose
+  // problems name what to fix.
+  rpc TestConnectorInstance(TestConnectorInstanceRequest) returns (TestConnectorInstanceResponse);
+  // ListManagedConnectors returns the approved services' instances with their
+  // decrypted secrets and the service secret, for the connector runtime
+  // (the ingestion worker). Not routed to browsers.
+  rpc ListManagedConnectors(ListManagedConnectorsRequest) returns (ListManagedConnectorsResponse);
 }
 
 // Access says who can read a document, as in the document module.
@@ -288,4 +334,208 @@ message ConnectorSnippet {
   string source_url = 4;
   // The item's id in the source system, when the connector gives one.
   string external_id = 5;
+}
+
+// ConnectorServiceStatus is where a connector service is in its registration.
+enum ConnectorServiceStatus {
+  CONNECTOR_SERVICE_STATUS_UNSPECIFIED = 0;
+  // Registered itself and waits for an administrator.
+  CONNECTOR_SERVICE_STATUS_PENDING = 1;
+  CONNECTOR_SERVICE_STATUS_APPROVED = 2;
+  CONNECTOR_SERVICE_STATUS_REJECTED = 3;
+}
+
+// ConnectorService is a connector service Knowcelium knows. Its secret is
+// never part of it.
+message ConnectorService {
+  string id = 1;
+  // Shown to administrators: the title the service reports in /v1/info.
+  string name = 2;
+  // The base URL Knowcelium calls.
+  string url = 3;
+  // The kind the service reports, for example "mcp".
+  string kind = 4;
+  string description = 5;
+  string version = 6;
+  ConnectorServiceStatus status = 7;
+  // True when the service registered itself, false when it was added by URL.
+  bool registered = 8;
+  // Whether Knowcelium may send settings and secrets to the service over http.
+  bool allow_http = 9;
+  // What its instances can do: "sync", "search".
+  repeated string capabilities = 10;
+  // True when /v1/changes lists every item (see the contract's Info.complete).
+  bool complete = 11;
+  // The JSON Schema of the settings of an instance, from /v1/info.
+  google.protobuf.Struct settings_schema = 12;
+  google.protobuf.Timestamp create_time = 13;
+  // The last heartbeat or successful /v1/info; unset until one happened.
+  google.protobuf.Timestamp last_seen_time = 14;
+}
+
+message CreateRegistrationTokenRequest {
+  // What the token is for, shown in logs (for example the service's name).
+  string label = 1;
+  // Seconds the token stays valid, 60 to 30 days; 0 means 24 hours.
+  int32 ttl_seconds = 2;
+}
+
+message CreateRegistrationTokenResponse {
+  string id = 1;
+  // The token, shown only now.
+  string token = 2;
+  google.protobuf.Timestamp expire_time = 3;
+}
+
+message RevokeRegistrationTokenRequest {
+  string id = 1;
+}
+
+message RevokeRegistrationTokenResponse {}
+
+message ListConnectorServicesRequest {}
+
+message ListConnectorServicesResponse {
+  repeated ConnectorService services = 1;
+}
+
+message ApproveConnectorServiceRequest {
+  string id = 1;
+  bool allow_http = 2;
+}
+
+message ApproveConnectorServiceResponse {
+  ConnectorService service = 1;
+}
+
+message RejectConnectorServiceRequest {
+  string id = 1;
+}
+
+message RejectConnectorServiceResponse {
+  ConnectorService service = 1;
+}
+
+message RemoveConnectorServiceRequest {
+  string id = 1;
+}
+
+message RemoveConnectorServiceResponse {}
+
+message AddConnectorServiceRequest {
+  string url = 1;
+  // The bearer secret the service expects, when it checks one. Stored
+  // encrypted and never returned.
+  string secret = 2;
+  bool allow_http = 3;
+}
+
+message AddConnectorServiceResponse {
+  ConnectorService service = 1;
+}
+
+// ConnectorInstance is one configured use of a connector service.
+message ConnectorInstance {
+  string id = 1;
+  string service_id = 2;
+  string name = 3;
+  // The user who owns the instance.
+  string owner_id = 4;
+  // Everyone may read it; otherwise only the members of team_ids.
+  bool public = 5;
+  repeated string team_ids = 6;
+  // Sync its items into documents on a schedule.
+  bool sync = 7;
+  // Ask it at question time (see SearchConnectors).
+  bool live_search = 8;
+  int32 interval_seconds = 9;
+  // The settings without the secrets.
+  google.protobuf.Struct settings = 10;
+  // The names of the secret settings that have a value; never the values.
+  repeated string secret_keys = 11;
+  google.protobuf.Timestamp create_time = 12;
+  google.protobuf.Timestamp update_time = 13;
+}
+
+// ConnectorInstanceSpec is what an administrator sets on an instance.
+message ConnectorInstanceSpec {
+  // Unique, 1 to 64 characters.
+  string name = 1;
+  bool public = 2;
+  repeated string team_ids = 3;
+  bool sync = 4;
+  bool live_search = 5;
+  // At least 60 when sync; 0 means 3600.
+  int32 interval_seconds = 6;
+  // All settings, secrets included: the service's schema says which are
+  // secret (writeOnly). A secret that is empty or missing on update keeps its
+  // stored value.
+  google.protobuf.Struct settings = 7;
+}
+
+message ListConnectorInstancesRequest {}
+
+message ListConnectorInstancesResponse {
+  repeated ConnectorInstance instances = 1;
+}
+
+message CreateConnectorInstanceRequest {
+  string service_id = 1;
+  ConnectorInstanceSpec spec = 2;
+}
+
+message CreateConnectorInstanceResponse {
+  ConnectorInstance instance = 1;
+}
+
+message UpdateConnectorInstanceRequest {
+  string id = 1;
+  ConnectorInstanceSpec spec = 2;
+}
+
+message UpdateConnectorInstanceResponse {
+  ConnectorInstance instance = 1;
+}
+
+message DeleteConnectorInstanceRequest {
+  string id = 1;
+}
+
+message DeleteConnectorInstanceResponse {}
+
+message TestConnectorInstanceRequest {
+  // The service to test against; or, to test the settings of an existing
+  // instance (its stored secrets fill those left out), its id.
+  string service_id = 1;
+  string instance_id = 2;
+  google.protobuf.Struct settings = 3;
+}
+
+message TestConnectorInstanceResponse {
+  bool ok = 1;
+  // Why the test failed, per setting where the service names one; empty when ok.
+  repeated SettingProblem problems = 2;
+}
+
+message SettingProblem {
+  // The setting to fix; empty for the instance as a whole or the service.
+  string setting = 1;
+  string message = 2;
+}
+
+message ListManagedConnectorsRequest {}
+
+message ListManagedConnectorsResponse {
+  repeated ManagedConnector connectors = 1;
+}
+
+// ManagedConnector is an instance with everything the runtime needs to call
+// its service. It carries secrets: only ListManagedConnectors returns it.
+message ManagedConnector {
+  ConnectorInstance instance = 1;
+  string service_url = 2;
+  // The bearer secret for the service; empty when it takes none.
+  string service_secret = 3;
+  // The instance's settings with the secrets in them.
+  google.protobuf.Struct settings = 4;
 }

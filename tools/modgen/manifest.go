@@ -40,6 +40,10 @@ type Service struct {
 	// MetricsPort serves the component's Prometheus metrics at /metrics
 	// (KNOWCEL_METRICS_PORT); every component, workers included, has one.
 	MetricsPort int `yaml:"metrics_port"`
+	// HTTPPort serves a plain HTTP API that is not routed through the
+	// gateway (KNOWCEL_HTTP_PORT), for callers that are not Knowcelium
+	// modules or browsers, such as connector services; 0 for none.
+	HTTPPort int `yaml:"http_port"`
 	// GRPCServices are the fully qualified gRPC services the component
 	// serves; Envoy routes their public methods to the browser.
 	GRPCServices []string `yaml:"grpc_services"`
@@ -130,7 +134,7 @@ func LoadModules(dir string) ([]Module, error) {
 	ports := map[int]string{}
 	for _, m := range modules {
 		for _, s := range m.Services {
-			for _, port := range []int{s.Port, s.MetricsPort} {
+			for _, port := range []int{s.Port, s.MetricsPort, s.HTTPPort} {
 				if port == 0 {
 					continue
 				}

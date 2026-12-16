@@ -50,17 +50,23 @@ func (s *Server) requirePlatformAdmin(ctx context.Context) error {
 	if s.connectors == nil || s.callers == nil {
 		return status.Error(codes.Unimplemented, "connector status is not served")
 	}
+	_, err := s.platformAdmin(ctx, "Only platform admins can see connectors")
+	return err
+}
+
+// platformAdmin returns the calling user when they are a platform admin.
+func (s *Server) platformAdmin(ctx context.Context, denied string) (string, error) {
 	user, err := caller(ctx)
 	if err != nil {
-		return err
+		return "", err
 	}
 	switch p := s.callers.Resolve(ctx, user); {
 	case p.PlatformAdmin:
-		return nil
+		return user, nil
 	case p.Unavailable:
-		return status.Error(codes.Unavailable, "cannot tell whether you are a platform admin: the iam service is unavailable")
+		return "", status.Error(codes.Unavailable, "cannot tell whether you are a platform admin: the iam service is unavailable")
 	}
-	return status.Error(codes.PermissionDenied, "Only platform admins can see connectors")
+	return "", status.Error(codes.PermissionDenied, denied)
 }
 
 func connectorToProto(c connectors.Connector) *ingestionv1.Connector {

@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/ChristophBe/knowcelium/platform/go/config"
@@ -61,5 +62,29 @@ func TestConnectorSearchSettingsAreChecked(t *testing.T) {
 		if !slices.Contains(cfgErr.Problems, want) {
 			t.Errorf("problems %v lack %q", cfgErr.Problems, want)
 		}
+	}
+}
+
+func TestSecretsKeyAndHTTPPortAreChecked(t *testing.T) {
+	cfg, err := loadConfig()
+	if err != nil || cfg.HTTPPort != 9202 || cfg.SecretsKey != "" {
+		t.Fatalf("defaults: %+v, %v", cfg, err)
+	}
+	t.Setenv("KNOWCEL_SECRETS_KEY", "tooshort")
+	t.Setenv("KNOWCEL_HTTP_PORT", "9002")
+	_, err = loadConfig()
+	var cfgErr *config.Error
+	if !errors.As(err, &cfgErr) {
+		t.Fatalf("err = %v, want *config.Error", err)
+	}
+	for _, setting := range []string{"KNOWCEL_SECRETS_KEY: ", "KNOWCEL_HTTP_PORT: "} {
+		if !slices.ContainsFunc(cfgErr.Problems, func(p string) bool { return strings.HasPrefix(p, setting) }) {
+			t.Errorf("problems %v lack %s", cfgErr.Problems, setting)
+		}
+	}
+	t.Setenv("KNOWCEL_SECRETS_KEY", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
+	t.Setenv("KNOWCEL_HTTP_PORT", "9202")
+	if _, err := loadConfig(); err != nil {
+		t.Errorf("a valid key: %v", err)
 	}
 }

@@ -1,5 +1,6 @@
 import datetime
 
+from google.protobuf import struct_pb2 as _struct_pb2
 from google.protobuf import timestamp_pb2 as _timestamp_pb2
 from knowcel.common.v1 import common_pb2 as _common_pb2
 from google.protobuf.internal import containers as _containers
@@ -42,6 +43,13 @@ class ConnectorHealth(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CONNECTOR_HEALTH_FAILING: _ClassVar[ConnectorHealth]
     CONNECTOR_HEALTH_STALE: _ClassVar[ConnectorHealth]
     CONNECTOR_HEALTH_UNKNOWN: _ClassVar[ConnectorHealth]
+
+class ConnectorServiceStatus(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    CONNECTOR_SERVICE_STATUS_UNSPECIFIED: _ClassVar[ConnectorServiceStatus]
+    CONNECTOR_SERVICE_STATUS_PENDING: _ClassVar[ConnectorServiceStatus]
+    CONNECTOR_SERVICE_STATUS_APPROVED: _ClassVar[ConnectorServiceStatus]
+    CONNECTOR_SERVICE_STATUS_REJECTED: _ClassVar[ConnectorServiceStatus]
 ACCESS_UNSPECIFIED: Access
 ACCESS_PUBLIC: Access
 ACCESS_TEAM: Access
@@ -62,6 +70,10 @@ CONNECTOR_HEALTH_DEGRADED: ConnectorHealth
 CONNECTOR_HEALTH_FAILING: ConnectorHealth
 CONNECTOR_HEALTH_STALE: ConnectorHealth
 CONNECTOR_HEALTH_UNKNOWN: ConnectorHealth
+CONNECTOR_SERVICE_STATUS_UNSPECIFIED: ConnectorServiceStatus
+CONNECTOR_SERVICE_STATUS_PENDING: ConnectorServiceStatus
+CONNECTOR_SERVICE_STATUS_APPROVED: ConnectorServiceStatus
+CONNECTOR_SERVICE_STATUS_REJECTED: ConnectorServiceStatus
 
 class Job(_message.Message):
     __slots__ = ("id", "document_id", "filename", "content_type", "status", "error", "chunk_count", "create_time", "update_time", "progress", "stage", "owner_id")
@@ -284,3 +296,269 @@ class ConnectorSnippet(_message.Message):
     source_url: str
     external_id: str
     def __init__(self, connector: _Optional[str] = ..., title: _Optional[str] = ..., text: _Optional[str] = ..., source_url: _Optional[str] = ..., external_id: _Optional[str] = ...) -> None: ...
+
+class ConnectorService(_message.Message):
+    __slots__ = ("id", "name", "url", "kind", "description", "version", "status", "registered", "allow_http", "capabilities", "complete", "settings_schema", "create_time", "last_seen_time")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    URL_FIELD_NUMBER: _ClassVar[int]
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
+    VERSION_FIELD_NUMBER: _ClassVar[int]
+    STATUS_FIELD_NUMBER: _ClassVar[int]
+    REGISTERED_FIELD_NUMBER: _ClassVar[int]
+    ALLOW_HTTP_FIELD_NUMBER: _ClassVar[int]
+    CAPABILITIES_FIELD_NUMBER: _ClassVar[int]
+    COMPLETE_FIELD_NUMBER: _ClassVar[int]
+    SETTINGS_SCHEMA_FIELD_NUMBER: _ClassVar[int]
+    CREATE_TIME_FIELD_NUMBER: _ClassVar[int]
+    LAST_SEEN_TIME_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    name: str
+    url: str
+    kind: str
+    description: str
+    version: str
+    status: ConnectorServiceStatus
+    registered: bool
+    allow_http: bool
+    capabilities: _containers.RepeatedScalarFieldContainer[str]
+    complete: bool
+    settings_schema: _struct_pb2.Struct
+    create_time: _timestamp_pb2.Timestamp
+    last_seen_time: _timestamp_pb2.Timestamp
+    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., url: _Optional[str] = ..., kind: _Optional[str] = ..., description: _Optional[str] = ..., version: _Optional[str] = ..., status: _Optional[_Union[ConnectorServiceStatus, str]] = ..., registered: _Optional[bool] = ..., allow_http: _Optional[bool] = ..., capabilities: _Optional[_Iterable[str]] = ..., complete: _Optional[bool] = ..., settings_schema: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., last_seen_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class CreateRegistrationTokenRequest(_message.Message):
+    __slots__ = ("label", "ttl_seconds")
+    LABEL_FIELD_NUMBER: _ClassVar[int]
+    TTL_SECONDS_FIELD_NUMBER: _ClassVar[int]
+    label: str
+    ttl_seconds: int
+    def __init__(self, label: _Optional[str] = ..., ttl_seconds: _Optional[int] = ...) -> None: ...
+
+class CreateRegistrationTokenResponse(_message.Message):
+    __slots__ = ("id", "token", "expire_time")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    TOKEN_FIELD_NUMBER: _ClassVar[int]
+    EXPIRE_TIME_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    token: str
+    expire_time: _timestamp_pb2.Timestamp
+    def __init__(self, id: _Optional[str] = ..., token: _Optional[str] = ..., expire_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class RevokeRegistrationTokenRequest(_message.Message):
+    __slots__ = ("id",)
+    ID_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    def __init__(self, id: _Optional[str] = ...) -> None: ...
+
+class RevokeRegistrationTokenResponse(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class ListConnectorServicesRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class ListConnectorServicesResponse(_message.Message):
+    __slots__ = ("services",)
+    SERVICES_FIELD_NUMBER: _ClassVar[int]
+    services: _containers.RepeatedCompositeFieldContainer[ConnectorService]
+    def __init__(self, services: _Optional[_Iterable[_Union[ConnectorService, _Mapping]]] = ...) -> None: ...
+
+class ApproveConnectorServiceRequest(_message.Message):
+    __slots__ = ("id", "allow_http")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    ALLOW_HTTP_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    allow_http: bool
+    def __init__(self, id: _Optional[str] = ..., allow_http: _Optional[bool] = ...) -> None: ...
+
+class ApproveConnectorServiceResponse(_message.Message):
+    __slots__ = ("service",)
+    SERVICE_FIELD_NUMBER: _ClassVar[int]
+    service: ConnectorService
+    def __init__(self, service: _Optional[_Union[ConnectorService, _Mapping]] = ...) -> None: ...
+
+class RejectConnectorServiceRequest(_message.Message):
+    __slots__ = ("id",)
+    ID_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    def __init__(self, id: _Optional[str] = ...) -> None: ...
+
+class RejectConnectorServiceResponse(_message.Message):
+    __slots__ = ("service",)
+    SERVICE_FIELD_NUMBER: _ClassVar[int]
+    service: ConnectorService
+    def __init__(self, service: _Optional[_Union[ConnectorService, _Mapping]] = ...) -> None: ...
+
+class RemoveConnectorServiceRequest(_message.Message):
+    __slots__ = ("id",)
+    ID_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    def __init__(self, id: _Optional[str] = ...) -> None: ...
+
+class RemoveConnectorServiceResponse(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class AddConnectorServiceRequest(_message.Message):
+    __slots__ = ("url", "secret", "allow_http")
+    URL_FIELD_NUMBER: _ClassVar[int]
+    SECRET_FIELD_NUMBER: _ClassVar[int]
+    ALLOW_HTTP_FIELD_NUMBER: _ClassVar[int]
+    url: str
+    secret: str
+    allow_http: bool
+    def __init__(self, url: _Optional[str] = ..., secret: _Optional[str] = ..., allow_http: _Optional[bool] = ...) -> None: ...
+
+class AddConnectorServiceResponse(_message.Message):
+    __slots__ = ("service",)
+    SERVICE_FIELD_NUMBER: _ClassVar[int]
+    service: ConnectorService
+    def __init__(self, service: _Optional[_Union[ConnectorService, _Mapping]] = ...) -> None: ...
+
+class ConnectorInstance(_message.Message):
+    __slots__ = ("id", "service_id", "name", "owner_id", "public", "team_ids", "sync", "live_search", "interval_seconds", "settings", "secret_keys", "create_time", "update_time")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    SERVICE_ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    OWNER_ID_FIELD_NUMBER: _ClassVar[int]
+    PUBLIC_FIELD_NUMBER: _ClassVar[int]
+    TEAM_IDS_FIELD_NUMBER: _ClassVar[int]
+    SYNC_FIELD_NUMBER: _ClassVar[int]
+    LIVE_SEARCH_FIELD_NUMBER: _ClassVar[int]
+    INTERVAL_SECONDS_FIELD_NUMBER: _ClassVar[int]
+    SETTINGS_FIELD_NUMBER: _ClassVar[int]
+    SECRET_KEYS_FIELD_NUMBER: _ClassVar[int]
+    CREATE_TIME_FIELD_NUMBER: _ClassVar[int]
+    UPDATE_TIME_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    service_id: str
+    name: str
+    owner_id: str
+    public: bool
+    team_ids: _containers.RepeatedScalarFieldContainer[str]
+    sync: bool
+    live_search: bool
+    interval_seconds: int
+    settings: _struct_pb2.Struct
+    secret_keys: _containers.RepeatedScalarFieldContainer[str]
+    create_time: _timestamp_pb2.Timestamp
+    update_time: _timestamp_pb2.Timestamp
+    def __init__(self, id: _Optional[str] = ..., service_id: _Optional[str] = ..., name: _Optional[str] = ..., owner_id: _Optional[str] = ..., public: _Optional[bool] = ..., team_ids: _Optional[_Iterable[str]] = ..., sync: _Optional[bool] = ..., live_search: _Optional[bool] = ..., interval_seconds: _Optional[int] = ..., settings: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., secret_keys: _Optional[_Iterable[str]] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class ConnectorInstanceSpec(_message.Message):
+    __slots__ = ("name", "public", "team_ids", "sync", "live_search", "interval_seconds", "settings")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    PUBLIC_FIELD_NUMBER: _ClassVar[int]
+    TEAM_IDS_FIELD_NUMBER: _ClassVar[int]
+    SYNC_FIELD_NUMBER: _ClassVar[int]
+    LIVE_SEARCH_FIELD_NUMBER: _ClassVar[int]
+    INTERVAL_SECONDS_FIELD_NUMBER: _ClassVar[int]
+    SETTINGS_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    public: bool
+    team_ids: _containers.RepeatedScalarFieldContainer[str]
+    sync: bool
+    live_search: bool
+    interval_seconds: int
+    settings: _struct_pb2.Struct
+    def __init__(self, name: _Optional[str] = ..., public: _Optional[bool] = ..., team_ids: _Optional[_Iterable[str]] = ..., sync: _Optional[bool] = ..., live_search: _Optional[bool] = ..., interval_seconds: _Optional[int] = ..., settings: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ...) -> None: ...
+
+class ListConnectorInstancesRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class ListConnectorInstancesResponse(_message.Message):
+    __slots__ = ("instances",)
+    INSTANCES_FIELD_NUMBER: _ClassVar[int]
+    instances: _containers.RepeatedCompositeFieldContainer[ConnectorInstance]
+    def __init__(self, instances: _Optional[_Iterable[_Union[ConnectorInstance, _Mapping]]] = ...) -> None: ...
+
+class CreateConnectorInstanceRequest(_message.Message):
+    __slots__ = ("service_id", "spec")
+    SERVICE_ID_FIELD_NUMBER: _ClassVar[int]
+    SPEC_FIELD_NUMBER: _ClassVar[int]
+    service_id: str
+    spec: ConnectorInstanceSpec
+    def __init__(self, service_id: _Optional[str] = ..., spec: _Optional[_Union[ConnectorInstanceSpec, _Mapping]] = ...) -> None: ...
+
+class CreateConnectorInstanceResponse(_message.Message):
+    __slots__ = ("instance",)
+    INSTANCE_FIELD_NUMBER: _ClassVar[int]
+    instance: ConnectorInstance
+    def __init__(self, instance: _Optional[_Union[ConnectorInstance, _Mapping]] = ...) -> None: ...
+
+class UpdateConnectorInstanceRequest(_message.Message):
+    __slots__ = ("id", "spec")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    SPEC_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    spec: ConnectorInstanceSpec
+    def __init__(self, id: _Optional[str] = ..., spec: _Optional[_Union[ConnectorInstanceSpec, _Mapping]] = ...) -> None: ...
+
+class UpdateConnectorInstanceResponse(_message.Message):
+    __slots__ = ("instance",)
+    INSTANCE_FIELD_NUMBER: _ClassVar[int]
+    instance: ConnectorInstance
+    def __init__(self, instance: _Optional[_Union[ConnectorInstance, _Mapping]] = ...) -> None: ...
+
+class DeleteConnectorInstanceRequest(_message.Message):
+    __slots__ = ("id",)
+    ID_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    def __init__(self, id: _Optional[str] = ...) -> None: ...
+
+class DeleteConnectorInstanceResponse(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class TestConnectorInstanceRequest(_message.Message):
+    __slots__ = ("service_id", "instance_id", "settings")
+    SERVICE_ID_FIELD_NUMBER: _ClassVar[int]
+    INSTANCE_ID_FIELD_NUMBER: _ClassVar[int]
+    SETTINGS_FIELD_NUMBER: _ClassVar[int]
+    service_id: str
+    instance_id: str
+    settings: _struct_pb2.Struct
+    def __init__(self, service_id: _Optional[str] = ..., instance_id: _Optional[str] = ..., settings: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ...) -> None: ...
+
+class TestConnectorInstanceResponse(_message.Message):
+    __slots__ = ("ok", "problems")
+    OK_FIELD_NUMBER: _ClassVar[int]
+    PROBLEMS_FIELD_NUMBER: _ClassVar[int]
+    ok: bool
+    problems: _containers.RepeatedCompositeFieldContainer[SettingProblem]
+    def __init__(self, ok: _Optional[bool] = ..., problems: _Optional[_Iterable[_Union[SettingProblem, _Mapping]]] = ...) -> None: ...
+
+class SettingProblem(_message.Message):
+    __slots__ = ("setting", "message")
+    SETTING_FIELD_NUMBER: _ClassVar[int]
+    MESSAGE_FIELD_NUMBER: _ClassVar[int]
+    setting: str
+    message: str
+    def __init__(self, setting: _Optional[str] = ..., message: _Optional[str] = ...) -> None: ...
+
+class ListManagedConnectorsRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class ListManagedConnectorsResponse(_message.Message):
+    __slots__ = ("connectors",)
+    CONNECTORS_FIELD_NUMBER: _ClassVar[int]
+    connectors: _containers.RepeatedCompositeFieldContainer[ManagedConnector]
+    def __init__(self, connectors: _Optional[_Iterable[_Union[ManagedConnector, _Mapping]]] = ...) -> None: ...
+
+class ManagedConnector(_message.Message):
+    __slots__ = ("instance", "service_url", "service_secret", "settings")
+    INSTANCE_FIELD_NUMBER: _ClassVar[int]
+    SERVICE_URL_FIELD_NUMBER: _ClassVar[int]
+    SERVICE_SECRET_FIELD_NUMBER: _ClassVar[int]
+    SETTINGS_FIELD_NUMBER: _ClassVar[int]
+    instance: ConnectorInstance
+    service_url: str
+    service_secret: str
+    settings: _struct_pb2.Struct
+    def __init__(self, instance: _Optional[_Union[ConnectorInstance, _Mapping]] = ..., service_url: _Optional[str] = ..., service_secret: _Optional[str] = ..., settings: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ...) -> None: ...
