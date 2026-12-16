@@ -28,6 +28,7 @@ services:
       watch:
         - { action: rebuild, path: ./service }
         - { action: rebuild, path: ../../platform/go }
+        - { action: rebuild, path: ../../connector-api/go }
 
   ingestion-worker:
     build:

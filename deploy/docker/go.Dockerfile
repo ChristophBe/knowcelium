@@ -8,6 +8,7 @@ COPY go.mod go.sum ./
 RUN go mod download
 COPY platform/go platform/go
 COPY platform/api/go platform/api/go
+COPY connector-api/go connector-api/go
 COPY modules modules
 ARG CMD TARGETOS TARGETARCH
 # The release version, logged at startup (platform/go/version); "dev" for local builds.
