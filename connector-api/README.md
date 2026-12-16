@@ -1,6 +1,6 @@
 # Connector contract
 
-`openapi.yaml` is the contract between Knowcelium and a connector service ([ADR 0017](../docs/adr/0017-connectors-are-services.md)). A connector service implements it in any language; the Python SDK will serve it for you.
+`openapi.yaml` is the contract between Knowcelium and a connector service ([ADR 0017](../docs/adr/0017-connectors-are-services.md)). A connector service implements it in any language; the [Python SDK](../modules/ingestion/connector-sdk/python/) serves it for you ([Build a connector service](../docs/connectors.md)).
 
 | Path | What it is |
 |---|---|

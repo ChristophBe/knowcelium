@@ -16,6 +16,7 @@ members = [
     "knowcel-chat-service",
     "knowcel-common-api",
     "knowcel-connector-api",
+    "knowcel-connector-sdk",
     "knowcel-curation-api",
     "knowcel-curation-service",
     "knowcel-document-api",
@@ -1143,6 +1144,27 @@ dependencies = [
 requires-dist = [{ name = "pydantic", specifier = ">=2.11" }]
 
 [[package]]
+name = "knowcel-connector-sdk"
+version = "0.1.0"
+source = { editable = "modules/ingestion/connector-sdk/python" }
+dependencies = [
+    { name = "httpx" },
+    { name = "knowcel-connector-api" },
+    { name = "pydantic" },
+    { name = "starlette" },
+    { name = "uvicorn" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = ">=0.28" },
+    { name = "knowcel-connector-api", editable = "connector-api/python" },
+    { name = "pydantic", specifier = ">=2.11" },
+    { name = "starlette", specifier = ">=0.46" },
+    { name = "uvicorn", specifier = ">=0.34" },
+]
+
+[[package]]
 name = "knowcel-curation-api"
 version = "0.1.0"
 source = { editable = "modules/curation/api/python" }
@@ -1245,6 +1267,7 @@ version = "0.1.0"
 source = { editable = "modules/ingestion/worker" }
 dependencies = [
     { name = "httpx" },
+    { name = "knowcel-connector-sdk" },
     { name = "knowcel-document-api" },
     { name = "knowcel-iam-api" },
     { name = "knowcel-ingestion-api" },
@@ -1264,6 +1287,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "httpx", specifier = ">=0.28" },
+    { name = "knowcel-connector-sdk", editable = "modules/ingestion/connector-sdk/python" },
     { name = "knowcel-document-api", editable = "modules/document/api/python" },
     { name = "knowcel-iam-api", editable = "modules/iam/api/python" },
     { name = "knowcel-ingestion-api", editable = "modules/ingestion/api/python" },
@@ -2391,6 +2415,18 @@ asyncio = [
 ]
 
 [[package]]
+name = "starlette"
+version = "1.10.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/48/bb/3d8757f21e9a53d9035c9eb039a777047139a16bfdbedfc7a58241c3d914/starlette-1.10.0.tar.gz", hash = "sha256:b8399098d4c1e3522734f7235dc79b1fc967f96cf139c81e0fa30479e0685f9b", size = 2734356, upload-time = "2026-10-24T15:04:12.342Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/88/2e/947cfe02def9371c07cd5bf5b6b61c829e9aecb9904db02a66cfafbc1eec/starlette-1.10.0-py3-none-any.whl", hash = "sha256:478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4", size = 80571, upload-time = "2026-10-24T15:04:10.371Z" },
+]
+
+[[package]]
 name = "testcontainers"
 version = "4.15.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2501,6 +2537,19 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz", hash = "sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63", size = 458972, upload-time = "2026-09-15T19:29:36.253Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl", hash = "sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3", size = 135717, upload-time = "2026-09-15T19:29:34.577Z" },
+]
+
+[[package]]
+name = "uvicorn"
+version = "0.58.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "click" },
+    { name = "h11" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/2c/8f/89bff6f7703a2663a234374ee3ae9ec6b99815cb4cfbec2b9f78f781b749/uvicorn-0.58.0.tar.gz", hash = "sha256:fa388b2da85283ab6fe2d656cff2c5e067c510b10db907ef71b5903deca4c62f", size = 119380, upload-time = "2026-12-16T10:15:27.532Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0c/91/6f86d2781c752382f77f9b7f1dbbbaafd5172e9cc7b36a9804f99a0d9007/uvicorn-0.58.0-py3-none-any.whl", hash = "sha256:438461e63406d4d7688c70cfe5b83ac9bbb3dae0554e653fe4d154c64665603e", size = 89603, upload-time = "2026-12-16T10:15:26.102Z" },
 ]
 
 [[package]]

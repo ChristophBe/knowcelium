@@ -8,7 +8,7 @@ vars:
   GOTOOL_ABS: go tool -modfile={{.ROOT_DIR}}/tools/go.mod
   # Python components with their own tests (each is run with its own rootdir).
   PY_COMPONENTS:
-    sh: for d in platform/python modules/*/service modules/*/worker examples/showcase; do [ -f "$d/pyproject.toml" ] && echo "$d"; done; true
+    sh: for d in platform/python modules/*/service modules/*/worker modules/*/connector-sdk/python connectors/* examples/showcase; do [ -f "$d/pyproject.toml" ] && echo "$d"; done; true
   # Shell function for the test tasks: `in_scope <module id>` is true when the module is
   # selected by MODULES (space-separated ids, as printed by `modgen affected`; empty or
   # "all" selects everything). `in_scope all` is true only for a full run, which is
@@ -145,12 +145,11 @@ tasks:
         exit $status
 
   connector:new:
-    desc: "Create a connector from the template: task connector:new -- <name> (see docs/connectors.md)."
+    desc: "Scaffold a connector service in connectors/<name>: task connector:new -- <name> (see docs/connectors.md)."
     cmds:
-      - uv run python modules/ingestion/worker/scripts/new_connector.py {{.CLI_ARGS}}
-      # Registering adds an import; keep the file sorted and formatted.
-      - uv run ruff check --select I --fix -q modules/ingestion/worker
-      - uv run ruff format -q modules/ingestion/worker
+      - uv run knowcel-connector new {{.CLI_ARGS}}
+      # The new service joins the workspace, so the lock file changes.
+      - uv lock -q
 
   test:py:
     desc: Python unit tests with per-component coverage minimums.
@@ -162,6 +161,7 @@ tasks:
         modules/curation/service 70
         modules/llm/service      80
         modules/ingestion/worker 75
+        modules/ingestion/connector-sdk/python 85
         examples/showcase        90
     cmds:
       - for: { var: PY_COMPONENTS }
@@ -170,6 +170,8 @@ tasks:
           case "{{.ITEM}}" in modules/*) id={{.ITEM}}; id=${id#modules/}; id=${id%%/*} ;; *) id=all ;; esac
           in_scope "$id" || { echo "skip {{.ITEM}}: not in MODULES"; exit 0; }
           min=$(echo '{{.MINIMUMS}}' | awk -v c="{{.ITEM}}" '$1 == c { print $2 }')
+          # Connector services scaffolded by `task connector:new` have no entry of their own.
+          case "{{.ITEM}}" in connectors/*) : "${min:=70}" ;; esac
           [ -n "$min" ] || { echo "no coverage minimum for {{.ITEM}} in Taskfile test:py"; exit 1; }
           # Without a src/ layout, measure the packages (not the tests beside them).
           case "{{.ITEM}}" in

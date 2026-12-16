@@ -5,6 +5,7 @@ description = "kb ingestion module: extract, chunk and embed uploaded documents"
 requires-python = ">=3.13"
 dependencies = [
     "httpx>=0.28",
+    "knowcel-connector-sdk",
     "knowcel-document-api",
     "knowcel-iam-api",
     "knowcel-ingestion-api",
@@ -25,6 +26,7 @@ dependencies = [
 knowcel-ingestion-worker = "knowcel_ingestion_worker.__main__:main"
 
 [tool.uv.sources]
+knowcel-connector-sdk = { workspace = true }
 knowcel-document-api = { workspace = true }
 knowcel-iam-api = { workspace = true }
 knowcel-ingestion-api = { workspace = true }
