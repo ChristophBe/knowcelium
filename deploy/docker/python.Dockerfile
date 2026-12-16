@@ -18,6 +18,7 @@ WORKDIR /app
 COPY pyproject.toml uv.lock .python-version ./
 COPY platform/python platform/python
 COPY platform/api/python platform/api/python
+COPY connector-api/python connector-api/python
 COPY modules modules
 ARG PACKAGE
 RUN uv sync --frozen --no-dev --package ${PACKAGE}
