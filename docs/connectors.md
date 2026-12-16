@@ -1,21 +1,21 @@
-# Build a connector
+# Build a connector service
 
-A connector connects Knowcelium to a system that holds content: a wiki, a drive, a ticket tracker. You write a small Python class; the ingestion worker does the rest (scheduling, settings validation, creating, replacing and deleting documents, status reporting). To run connectors, see [Connectors](operations/connectors.md).
+A connector connects Knowcelium to a system that holds content: a wiki, a drive, a ticket tracker. It is a small web service that runs on its own and speaks the HTTP/JSON contract in [`connector-api/openapi.yaml`](../connector-api/openapi.yaml) ([ADR 0017](adr/0017-connectors-are-services.md)). You can write it in any language. The Python SDK lets you write a small class and serves the contract for you; this page walks through that.
 
 A connector works in one or both of two modes:
 
 - **Sync** copies the source into documents on a schedule. Everything downstream (search, chat, access rules) then works as for an upload. Implement `list_changes`; this is all a connector needs.
-- **Live search** asks the source at question time and copies nothing, for content that is too large or too volatile to mirror. Implement `search` in addition and set `live_search: true` on the connector ([operations](operations/connectors.md#live-search)). Chat then asks the connector whenever someone asks a question and cites what it returns, next to document passages. A connector can do both, or only live search (`sync: false`).
+- **Live search** asks the source at question time and copies nothing, for content that is too large or too volatile to mirror. Implement `search` in addition; the service then lists `search` among its capabilities and an administrator turns it on per connector instance. Chat then asks the connector whenever someone asks a question and cites what it returns, next to document passages.
 
-The code lives in `modules/ingestion/worker/src/knowcel_ingestion_worker/connectors/`:
+The SDK lives in `modules/ingestion/connector-sdk/python/` (package `knowcel_connector_sdk`):
 
-| File | What it is |
+| Name | What it is |
 |---|---|
-| `sdk.py` | `Connector`, the base class you subclass |
-| `model.py` | `Record` (what `list_changes` yields), `Snippet` (what `search` returns), `ConnectorError` |
-| `testkit.py` | `check_connector`, the contract test |
-| `registry.py` | the kinds the runtime knows |
-| `folder.py` | the watched-folder connector, used as the example below |
+| `Connector` | the base class you subclass |
+| `Record`, `Snippet`, `ConnectorError` | what `list_changes` yields, what `search` returns, and the error an administrator can fix |
+| `serve(YourConnector)` | runs the service (`create_app` gives the ASGI app for tests) |
+| `knowcel_connector_sdk.testkit.check_service` | the conformance kit |
+| `knowcel-connector` | the command line: `new` scaffolds a service, `check` checks a running one |
 
 ## Start from the scaffold
 
@@ -23,25 +23,39 @@ The code lives in `modules/ingestion/worker/src/knowcel_ingestion_worker/connect
 task connector:new -- wiki
 ```
 
-This writes `connectors/wiki.py` and `tests/test_connector_wiki.py`, and registers the kind `wiki` in `registry.py`. The generated connector yields one hello-world record, and `task test` passes unchanged. Replace the TODOs, then use it in the connectors file with `kind: wiki`.
+This creates `connectors/wiki/`:
 
-Names are lowercase letters, digits and `_`, starting with a letter.
+| File | What it is |
+|---|---|
+| `src/knowcel_connector_wiki/connector.py` | the connector: settings model and `list_changes` (one hello-world record) |
+| `src/knowcel_connector_wiki/__main__.py` | `serve(WikiConnector)` |
+| `tests/test_connector.py` | a contract test with `check_service` |
+| `Dockerfile` | the image; build it from the repository root |
+| `compose.snippet.yaml` | the service for a compose file next to Knowcelium |
+| `pyproject.toml` | the package, a member of the repository's uv workspace |
+
+`task test` passes unchanged. Replace the TODOs, then run it:
+
+```sh
+KNOWCEL_CONNECTOR_SECRET=dev-secret uv run python -m knowcel_connector_wiki
+knowcel-connector check http://localhost:8080 --secret dev-secret --settings '{"greeting": "Hi"}'
+```
+
+Names are lowercase letters, digits and `_`, starting with a letter, up to 32 characters. The name is the connector's `kind`.
 
 ## The shape of a connector
 
 ```python
-class FolderConfig(BaseModel):
+class WikiSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    path: str  # the directory to watch, as the worker sees it
-    recursive: bool = True
-
-    @field_validator("path")
-    @classmethod
-    def _is_directory(cls, value: str) -> str: ...
+    url: str
+    token: SecretStr  # a secret: stored encrypted, never shown again
 
 
-class FolderConnector(Connector[FolderConfig]):
-    config_model = FolderConfig
+class WikiConnector(Connector[WikiSettings]):
+    kind = "wiki"
+    title = "Wiki"
+    config_model = WikiSettings
     complete = True
 
     async def list_changes(self, since: datetime | None) -> AsyncIterator[Record]: ...
@@ -49,7 +63,9 @@ class FolderConnector(Connector[FolderConfig]):
 
 ### Settings
 
-`config_model` is a Pydantic model. Its fields are the keys under `settings:` of the connector's entry in the connectors file. The framework validates them before your class is created, and a problem is reported against that connector (naming the setting) without stopping the others. Use `extra="forbid"` so that typos are caught, and validators for what only your source can check. Your `__init__` receives the validated model as `self.config`.
+`config_model` is a Pydantic model for the settings of one instance. The service holds no instance state: the settings travel in the body of every request, so one service can serve many instances. The model's JSON Schema is the `settings_schema` of `GET /v1/info` and drives the form an administrator fills in; a `SecretStr` field becomes a write-only secret. Use `extra="forbid"` so that typos are caught, and validators for what only your source can check. Your `__init__` receives the validated model as `self.config`.
+
+Override `check()` to test that the source can be reached with the settings (raise `ConnectorError` naming the setting to fix). It is what `POST /v1/validate` runs after the settings validated.
 
 ### `list_changes(since)`
 
@@ -57,22 +73,21 @@ An async generator that yields one `Record` per item of the source:
 
 | Field | Meaning |
 |---|---|
-| `external_id` | Identifies the item in your source and never changes: a renamed or edited item updates its document instead of adding one. The folder connector uses the relative path. |
+| `external_id` | Identifies the item in your source and never changes: a renamed or edited item updates its document instead of adding one. Unique within the instance. |
 | `filename` | The file the document is made of; its extension decides how the text is read (`.md`, `.txt`, `.html`, `.pdf`, `.docx`). |
-| `title`, `source_url`, `metadata` | Shown on the document; `source_url` links people to the original. |
-| `data` or `load` | The content as bytes, or a coroutine that reads it. Prefer `load`: list cheaply and read only what changed. |
-| `version` | A cheap fingerprint (a modification time, an etag). While it is unchanged the runtime does not read the content again. |
-| `deleted` | The item no longer exists: its document is deleted. |
+| `title`, `content_type`, `metadata` | Shown to people and kept with the document. |
+| `source_url` | Where people open the original; only `http` and `https` are followed. |
+| `version` | A cheap fingerprint of the item (a modification time, an etag). While it is unchanged, Knowcelium does not read the content again. |
+| `data` or `load` | The content as bytes, or a coroutine that reads it. With `load`, listing stays cheap and only changed items are read. |
+| `deleted` | The item no longer exists; its document is deleted. |
 
-`since` is the start of the last successful sync, or `None` for the first one. You may ignore it and list everything: the runtime compares versions and content, so unchanged items cost nothing, and a sync twice in a row changes nothing.
+The SDK pages the listing (100 records per page, with a cursor), sends `data` up to 1 MiB inside the record and leaves it out otherwise; Knowcelium then reads it with `POST /v1/content`, which by default lists the source and finds the record. Override `read_content(external_id)` when your source can fetch one item directly, and return `None` for an item that is gone.
 
-Raise `ConnectorError` with a message the administrator can act on for problems they can fix (a wrong token, an unmounted folder). The run then fails without deleting anything.
+`since` is the start of the last successful sync, or `None` for the first. Returning more than changed is fine. Raise `ConnectorError` for a problem the administrator can fix (a wrong token, an unreachable server): the service answers 422 with your message, and the run fails without deleting anything.
 
-### Deletions: `complete`
+`complete` says how removals work:
 
-The runtime has to learn what disappeared. Pick one:
-
-- `complete = True`: your listing always contains every item that exists. Documents of items you did not list are deleted. Right for folders and anything that is cheap to list in full. A listing that is empty while documents exist is refused, in case the source is merely unreachable.
+- `complete = True`: you list every item that exists, on every call. Knowcelium deletes the documents of items it did not see, but only after a run that did not fail and never when the listing is empty while documents exist. Make sure an unreachable source raises instead of looking empty.
 - `complete = False` (the default): you list only what changed since `since`, and report removals as records with `deleted=True`. This is the safe default for a connector that stops at the first change.
 
 ### `search(query, limit)` (optional)
@@ -81,42 +96,41 @@ The runtime has to learn what disappeared. Pick one:
 async def search(self, query: str, limit: int) -> list[Snippet]: ...
 ```
 
-Return up to `limit` `Snippet`s (`text`, `source_url`, optional `title` and `external_id`) that match the query, best first. `Connector.searchable()` tells the framework whether you did. A connector without it returns nothing.
+Return up to `limit` `Snippet`s (`text`, `source_url`, optional `title` and `external_id`) that match the query, best first; the service cuts the list at `limit`. A connector without it returns nothing and the service answers 501 to `/v1/search`.
 
 Things to know when you write one:
 
 - **The query is the user's question**, as typed. Turn it into what your source understands (keywords, filters).
-- **You do not learn who is asking.** The connector runs with its own credentials, and everyone allowed to read it (`public`, or a member of one of its `team_ids`) gets whatever you return. Only expose in `search` what all of them may see; the administrator has to opt in per connector.
-- **Be quick.** A search that takes longer than the timeout (5 s by default) is dropped and the answer notes that the connector was unavailable. Raise `ConnectorError` for problems the administrator can fix; any other exception is logged and treated the same way.
-- `source_url` is shown as the citation's link, and is only followed when it is an `http` or `https` address.
+- **You do not learn who is asking.** The connector runs with its own credentials, and everyone allowed to read the instance gets whatever you return. Only expose in `search` what all of them may see; the administrator has to opt in per instance.
+- **Be quick.** A search that takes longer than the timeout (5 s by default) is dropped and the answer notes that the connector was unavailable. Any exception other than `ConnectorError` is logged and answered with 503.
 
-## Walkthrough: the watched folder
+## How Knowcelium finds and trusts the service
 
-`folder.py` is about 130 lines and uses everything above.
+Knowcelium calls the service with `Authorization: Bearer <secret>`, and the service refuses every other call with 401. There are two ways to give it that secret:
 
-1. `FolderConfig` takes the directory and a `recursive` flag, and its validator rejects a path that is not a readable directory, which tells the administrator to mount it.
-2. `FolderConnector.list_changes` first checks that the folder can be read, because an unmounted folder looks empty and would otherwise delete every document. Then it walks the files, skips hidden files, unsupported types and links that leave the folder, and yields a `Record` per file with the relative path as `external_id`, a `file://` source URL, and `mtime-size` as `version`.
-3. The content is not read while listing: each record carries a `load` coroutine, so an unchanged file costs one `stat`.
-4. `complete = True`: the folder is listed in full on every sync, so a file that is gone is deleted.
-5. Paths that cannot be read make the run fail at the end of the listing instead of shrinking it.
+- **Registration.** Set `KNOWCEL_REGISTRY_URL` (the ingestion service's registration address), `KNOWCEL_REGISTRATION_TOKEN` (issued by an administrator) and `KNOWCEL_CONNECTOR_URL` (where Knowcelium reaches the service). The service registers on start and sends a heartbeat every `KNOWCEL_HEARTBEAT_SECONDS` (30). While Knowcelium is not reachable it retries with a growing delay (1 s, doubling, up to 60 s). The service stays `pending` until an administrator approves it; the registry then hands it the secret in the answer to a heartbeat.
+- **Added by URL.** An administrator adds the service's URL and its secret. Start the service with `KNOWCEL_CONNECTOR_SECRET` set to that secret.
+
+Other settings: `KNOWCEL_CONNECTOR_HOST` (default `0.0.0.0`) and `KNOWCEL_CONNECTOR_PORT` (default `8080`). `GET /healthz` needs no secret and is meant for container health checks. Serve the service over https when it is not on a private network: the settings of an instance, secrets included, travel in every request.
 
 ## Test it
 
-`testkit.check_connector` runs your connector through the real runtime against an in-memory library:
+`check_service` checks a service against contract v1, either a running one (its URL) or the app directly:
 
 ```python
-async def test_contract(tmp_path):
-    (tmp_path / "a.md").write_text("one")
-    await check_connector(
-        FolderConnector,
-        {"path": str(tmp_path)},
-        invalid=[{}, {"path": str(tmp_path / "missing")}],
-        remove=(tmp_path / "a.md").unlink,
+async def test_contract():
+    await check_service(
+        create_app(WikiConnector, secret="test-secret"),
+        secret="test-secret",
+        settings={"url": "https://wiki.example", "token": "t"},
+        invalid=[{}, {"url": 3}],
     )
 ```
 
-It checks that the settings validate and `invalid` ones are rejected, that the records have unique external ids, that a first sync creates documents, that a second sync of the unchanged source creates, updates and deletes nothing, and (with `remove`, a function that removes one item from your source) that exactly that item's document is deleted on the next sync. The source must hold at least one item when the check starts. Test your connector's own logic (pagination, error cases) in ordinary tests next to it.
+It checks that `/v1/info` is valid and the service refuses calls without the secret, that the settings validate and every one of `invalid` is rejected with a problem (not an error status), that `/v1/changes` pages end, never return an empty page with a cursor, carry non-empty and unique external ids and valid records, that an item listed without `data` can be read with `/v1/content` and an unknown item gives 404, and that `/v1/search` honours `limit` (or answers 501 when `search` is not a capability). It fails with an `AssertionError` that says which rule is broken. The same check runs against a deployed service with `knowcel-connector check <url> --secret <secret> --settings '<json>' --invalid '<json>'`.
 
-## Register and run
+Test your connector's own logic (parsing, pagination of your source, error cases) in ordinary tests next to it.
 
-`task connector:new` registers the class in `registry.py`; for a hand-written one add `"<kind>": Kind.of(YourConnector)` to `KINDS`. Then configure an entry with that `kind` as described in [Connectors](operations/connectors.md).
+## Deploy
+
+Build the image from the repository root (`docker build -f connectors/wiki/Dockerfile .`) and run it next to Knowcelium with the registration settings from `compose.snippet.yaml`. A service in another language implements the same contract; run `knowcel-connector check` against it to see whether it conforms.

@@ -1,8 +1,6 @@
-import importlib.util
 import pathlib
 from collections.abc import AsyncIterator
 from datetime import datetime
-from types import ModuleType
 
 import pytest
 from knowcel_ingestion_worker.connectors import Connector, ConnectorError, Record, Snippet
@@ -170,47 +168,3 @@ async def test_the_memory_library_behaves_like_the_document_library():
     assert await library.ensure_admin("x") is None
     with pytest.raises(Exception, match="gone"):
         await library.replace(None, "gone", Record(external_id="a"), b"")  # type: ignore[arg-type]
-
-
-def scaffold() -> ModuleType:
-    path = pathlib.Path(__file__).parent.parent / "scripts" / "new_connector.py"
-    spec = importlib.util.spec_from_file_location("new_connector", path)
-    assert spec
-    assert spec.loader
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-def test_the_scaffold_writes_a_connector_its_test_and_the_registration(
-    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
-):
-    module = scaffold()
-    connectors, tests = tmp_path / "connectors", tmp_path / "tests"
-    connectors.mkdir()
-    tests.mkdir()
-    registry = connectors / "registry.py"
-    registry.write_text(f"from .model import Source\n\nKINDS = {{\n{module.MARKER}}}\n")
-    monkeypatch.setattr(module, "CONNECTORS", connectors)
-    monkeypatch.setattr(module, "TESTS", tests)
-    monkeypatch.setattr(module, "ROOT", tmp_path)
-
-    assert module.main(["my_wiki"]) == 0
-    assert (
-        "class MyWikiConnector(Connector[MyWikiConfig])" in (connectors / "my_wiki.py").read_text()
-    )
-    assert "check_connector(MyWikiConnector" in (tests / "test_connector_my_wiki.py").read_text()
-    text = registry.read_text()
-    assert "from .my_wiki import MyWikiConnector" in text
-    assert '"my_wiki": Kind.of(MyWikiConnector),' in text
-    for generated in (connectors / "my_wiki.py", tests / "test_connector_my_wiki.py"):
-        compile(generated.read_text(), str(generated), "exec")
-    assert module.main(["my_wiki"]) == 1  # exists
-    assert module.main(["class"]) == 2
-    assert module.main(["Bad-Name"]) == 2
-    assert module.main([]) == 2
-    registry.write_text("KINDS = {}\n")
-    assert module.main(["other"]) == 1  # no marker
-    registry.write_text(f"KINDS = {{\n{module.MARKER}}}\n")
-    assert module.main(["other"]) == 1  # no import anchor
-    assert not (connectors / "other.py").exists()
