@@ -80,7 +80,7 @@ If it fails again with the same reason, the file itself is probably the problem,
 
 ## Connectors
 
-A connector keeps your documents in step with an external system, such as a wiki or a drive: it adds documents for new items, replaces the ones that changed and removes the ones that are gone. Platform admins see the connectors under **Connectors** in the sidebar; other people don't see the entry, and the page tells them that only platform admins can see the connectors. Your administrator sets connectors up; the page only shows how they are doing.
+A connector keeps your documents in step with an external system, such as a wiki or a drive: it adds documents for new items, replaces the ones that changed and removes the ones that are gone. Platform admins see the connectors under **Connectors** in the sidebar; other people don't see the entry, and the page tells them that only platform admins can see the connectors. Platform admins also register services and set connectors up on this page; see [Set up a connector](connectors.md#set-up-a-connector). The **Sync status** table at the bottom of the page shows how the connectors are doing.
 
 Each row shows:
 
@@ -90,7 +90,7 @@ Each row shows:
 - **Documents**: how many documents the connector keeps in sync.
 - **Last error**: why the last sync failed, or a note about it, such as files that were skipped. **None** when it went through cleanly.
 
-The list refreshes by itself every half minute. On a narrow screen the table scrolls sideways inside its card. Until a connector has been set up, the page says **No connectors yet** and links to the guide for building one. If the list can't be loaded, the page says so and offers **Try again**.
+The list refreshes by itself every half minute. On a narrow screen the table scrolls sideways inside its card. Until something has synced, the table says **Nothing has synced yet**. If the list can't be loaded, the page says so and offers **Try again**.
 
 ## Fix an unhealthy connector
 

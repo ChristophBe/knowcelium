@@ -40,7 +40,11 @@ function connector(name: string, health: ConnectorHealth, extra = {}) {
 const serving = (connectors: ReturnType<typeof connector>[]) => {
   const listConnectors = vi.fn(() => ({ connectors }));
   const transport = createRouterTransport(({ service }) =>
-    service(IngestionService, { listConnectors }),
+    service(IngestionService, {
+      listConnectors,
+      listConnectorServices: () => ({ services: [] }),
+      listConnectorInstances: () => ({ instances: [] }),
+    }),
   );
   return { transport, listConnectors };
 };
@@ -112,7 +116,11 @@ describe("Connectors", () => {
       return { connectors: [connector("a", Health.HEALTHY)] };
     });
     const transport = createRouterTransport(({ service }) =>
-      service(IngestionService, { listConnectors }),
+      service(IngestionService, {
+        listConnectors,
+        listConnectorServices: () => ({ services: [] }),
+        listConnectorInstances: () => ({ instances: [] }),
+      }),
     );
     const { queryClient } = renderModule(ingestion, transport, "/connectors", admin);
     await screen.findByRole("table", { name: "Connectors" });
@@ -130,10 +138,11 @@ describe("Connectors", () => {
     expect(table.parentElement?.className).toContain("overflow-x-auto");
   });
 
-  it("explains connectors and links to the guide when there are none", async () => {
+  it("explains how to register a service and links to the guide when there are none", async () => {
     const { transport } = serving([]);
     const { container } = renderModule(ingestion, transport, "/connectors", admin);
-    expect(await screen.findByText(/No connectors yet/)).toBeTruthy();
+    expect(await screen.findByText(/No services yet. Create a registration token/)).toBeTruthy();
+    expect(await screen.findByText(/Nothing has synced yet/)).toBeTruthy();
     const link = screen.getByRole("link", { name: /connector guide/ });
     expect(link.getAttribute("href")).toMatch(/docs\/connectors\.md$/);
     await expectNoAxeViolations(container);
@@ -146,7 +155,11 @@ describe("Connectors", () => {
       return { connectors: [connector("a", Health.HEALTHY)] };
     });
     const transport = createRouterTransport(({ service }) =>
-      service(IngestionService, { listConnectors }),
+      service(IngestionService, {
+        listConnectors,
+        listConnectorServices: () => ({ services: [] }),
+        listConnectorInstances: () => ({ instances: [] }),
+      }),
     );
     const { container } = renderModule(ingestion, transport, "/connectors", admin);
     expect(await screen.findByText(/Connectors are not available right now/)).toBeTruthy();
@@ -159,7 +172,7 @@ describe("Connectors", () => {
   it("shows a loading state first", () => {
     const { transport } = serving([]);
     renderModule(ingestion, transport, "/connectors", admin);
-    expect(screen.queryByText(/No connectors yet/)).toBeNull();
+    expect(screen.queryByText(/Nothing has synced yet/)).toBeNull();
   });
 
   it("refreshes periodically", async () => {

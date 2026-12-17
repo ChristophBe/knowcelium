@@ -34,7 +34,8 @@ import {
   useDocumentTitle,
 } from "@knowcel/ui";
 import { Link } from "react-router";
-import { CONNECTOR_GUIDE_URL } from "./links.ts";
+import { Instances } from "./Instances.tsx";
+import { Services } from "./Services.tsx";
 
 /** How often the list refreshes: the worker reports a sync at most every few seconds, usually minutes. */
 export const REFRESH_MS = 30_000;
@@ -93,7 +94,7 @@ export function Connectors() {
         eyebrow={brandText("knowcelium / connectors")}
         title="Connectors"
         description={brandText(
-          "The external systems whose content Knowcelium keeps in sync, and whether each one is working.",
+          "Register connector services, set up connectors that use them, and see whether each one keeps its documents in sync.",
         )}
       />
       {status === "loading" ? (
@@ -103,7 +104,16 @@ export function Connectors() {
           </DelayedLoading>
         </Card>
       ) : isAdmin ? (
-        <ConnectorList />
+        <div className="flex flex-col gap-8">
+          <Services />
+          <Instances />
+          <section aria-labelledby="sync-heading" className="flex min-w-0 flex-col gap-3">
+            <h2 id="sync-heading" className="text-xl">
+              Sync status
+            </h2>
+            <ConnectorList />
+          </section>
+        </div>
       ) : status === "failed" ? (
         <Card>
           <EmptyState icon={CircleAlert}>
@@ -152,21 +162,8 @@ function ConnectorList() {
   if (rows.length === 0) {
     return (
       <Card>
-        <EmptyState
-          icon={Plug}
-          action={
-            <a
-              href={CONNECTOR_GUIDE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm font-medium text-accent underline"
-            >
-              Read the connector guide (opens in a new tab)
-            </a>
-          }
-        >
-          No connectors yet. A connector keeps documents in step with an external system, such as a
-          wiki or a drive, and its health shows here once your administrator has set one up.
+        <EmptyState icon={Plug}>
+          Nothing has synced yet. A connector that syncs shows its health here once it has run.
         </EmptyState>
       </Card>
     );
