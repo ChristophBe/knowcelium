@@ -24,7 +24,7 @@ test("platform admins find the Connectors page, other users never see it", async
   await page.goto("/");
   await sidebar(page).getByRole("link", { name: "Connectors" }).click();
   await expect(page).toHaveURL(/\/m\/ingestion\/connectors$/);
-  await expect(page.getByRole("heading", { name: "Connectors" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Connectors", exact: true })).toBeVisible();
 });
 
 // Needs the showcase stack (task showcase:up): the mock systems and their connectors, whose
