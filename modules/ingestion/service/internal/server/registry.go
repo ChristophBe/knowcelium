@@ -239,6 +239,7 @@ func (s *Server) ListManagedConnectors(ctx context.Context, _ *ingestionv1.ListM
 		}
 		resp.Connectors = append(resp.Connectors, &ingestionv1.ManagedConnector{
 			Instance: instanceToProto(m.Instance), ServiceUrl: m.Service.URL, ServiceSecret: m.ServiceSecret, Settings: settings,
+			ServiceKind: m.Service.Kind, Complete: m.Service.Complete,
 		})
 	}
 	return resp, nil

@@ -538,4 +538,8 @@ message ManagedConnector {
   string service_secret = 3;
   // The instance's settings with the secrets in them.
   google.protobuf.Struct settings = 4;
+  // The kind of the service, as its /v1/info names it.
+  string service_kind = 5;
+  // Whether the service lists every item on each sync (see /v1/info).
+  bool complete = 6;
 }

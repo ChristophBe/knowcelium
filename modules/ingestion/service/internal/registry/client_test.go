@@ -29,6 +29,18 @@ func infoHandler(wantSecret string) http.HandlerFunc {
 				return
 			}
 			_, _ = w.Write([]byte(`{"valid":false,"problems":[{"setting":"token","message":"The wiki refused the token."}]}`))
+		case "/v1/search":
+			var body struct {
+				Settings map[string]any `json:"settings"`
+				Query    string         `json:"query"`
+				Limit    int            `json:"limit"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			if body.Settings["token"] != "good" || body.Query != "boxes" || body.Limit != 3 {
+				w.WriteHeader(http.StatusUnprocessableEntity)
+				return
+			}
+			_, _ = w.Write([]byte(`{"snippets":[{"text":"40 boxes","source_url":"https://wiki/1","title":"Stock","external_id":"p1"},{"text":"bare","source_url":"https://wiki/2"}]}`))
 		case "/redirect":
 			http.Redirect(w, r, "http://169.254.169.254/", http.StatusFound)
 		default:
@@ -91,5 +103,23 @@ func TestHTTPClientRejectsNonConnectorAnswers(t *testing.T) {
 	defer bad.Close()
 	if _, err := NewHTTPClient().Info(t.Context(), bad.URL, ""); err == nil {
 		t.Error("an invalid kind was accepted")
+	}
+}
+
+func TestHTTPClientSearch(t *testing.T) {
+	srv := httptest.NewServer(infoHandler("the-secret"))
+	defer srv.Close()
+	c := NewHTTPClient()
+	got, err := c.Search(t.Context(), srv.URL, "the-secret", map[string]any{"token": "good"}, "boxes", 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []Snippet{{Text: "40 boxes", SourceURL: "https://wiki/1", Title: "Stock", ExternalID: "p1"}, {Text: "bare", SourceURL: "https://wiki/2"}}
+	if len(got) != 2 || got[0] != want[0] || got[1] != want[1] {
+		t.Errorf("snippets = %+v", got)
+	}
+	var se *ServiceError
+	if _, err := c.Search(t.Context(), srv.URL, "the-secret", map[string]any{"token": "bad"}, "boxes", 3); !errors.As(err, &se) || se.Status != 422 {
+		t.Errorf("a service that rejects the search: %v", err)
 	}
 }

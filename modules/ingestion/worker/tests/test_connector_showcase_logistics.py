@@ -2,7 +2,6 @@ from collections.abc import Callable
 from typing import Any
 
 import pytest
-from knowcel_ingestion_worker.connectors.registry import KINDS
 from knowcel_ingestion_worker.connectors.showcase_logistics import (
     ShowcaseLogisticsConfig,
     ShowcaseLogisticsConnector,
@@ -118,8 +117,7 @@ async def test_search_without_usable_words_or_room_finds_nothing(fake_system: Fa
     assert fake.requests == []
 
 
-def test_is_registered_and_searchable():
-    assert KINDS["showcase_logistics"].config is ShowcaseLogisticsConfig
+def test_is_searchable():
     assert ShowcaseLogisticsConnector.searchable()
 
 

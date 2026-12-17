@@ -8,18 +8,21 @@ from typing import Any
 
 import grpc
 import pytest
-from knowcel_ingestion_worker.config import Settings
 from knowcel_ingestion_worker.connectors import runner as runner_module
 from knowcel_ingestion_worker.connectors.folder import FolderConfig, FolderConnector
 from knowcel_ingestion_worker.connectors.library import DocumentGoneError, metadata_of
 from knowcel_ingestion_worker.connectors.model import ConnectorError, Record
-from knowcel_ingestion_worker.connectors.registry import KINDS, Kind
 from knowcel_ingestion_worker.connectors.runner import Runner, run_schedule
-from knowcel_ingestion_worker.connectors.spec import ConnectorSpec, load_specs, parse_specs
-from knowcel_ingestion_worker.connectors.state import KvState, MemoryState, item_key, status_key
-from knowcel_platform.config import Problems
+from knowcel_ingestion_worker.connectors.spec import ConnectorSpec
+from knowcel_ingestion_worker.connectors.state import (
+    KvState,
+    MemoryState,
+    item_key,
+    item_prefix,
+    lease_key,
+    status_key,
+)
 from nats.js.errors import InvalidKeyError, KeyNotFoundError, KeyWrongLastSequenceError
-from pydantic import BaseModel
 
 
 class FakeLibrary:
@@ -83,14 +86,8 @@ class ListSource:
 
 
 @pytest.fixture
-def source(monkeypatch: pytest.MonkeyPatch) -> ListSource:
-    src = ListSource(complete=True)
-    monkeypatch.setitem(KINDS, "folder", Kind(AnySettings, lambda _c: src))
-    return src
-
-
-class AnySettings(BaseModel):
-    pass
+def source() -> ListSource:
+    return ListSource(complete=True)
 
 
 class Clock:
@@ -102,6 +99,10 @@ class Clock:
         return self.t
 
 
+def folder_source(spec: ConnectorSpec) -> FolderConnector:
+    return FolderConnector(FolderConfig(**spec.settings))
+
+
 def rec(id: str, text: str = "hello", version: str = "") -> Record:
     return Record(external_id=id, filename=f"{id}.md", data=text.encode(), version=version or text)
 
@@ -110,9 +111,9 @@ Parts = tuple[Runner, FakeLibrary, MemoryState]
 
 
 @pytest.fixture
-def runner_parts() -> Parts:
+def runner_parts(source: ListSource) -> Parts:
     library, state = FakeLibrary(), MemoryState()
-    return Runner(library, state, clock=Clock(), holder="w1"), library, state
+    return Runner(library, state, lambda _s: source, clock=Clock(), holder="w1"), library, state
 
 
 async def test_sync_adds_changes_and_removes(source: ListSource, runner_parts: Parts):
@@ -250,24 +251,6 @@ async def test_an_owner_who_is_not_a_platform_admin_is_reported(
     assert library.docs == {}
 
 
-async def test_settings_that_stop_working_are_reported(
-    monkeypatch: pytest.MonkeyPatch, runner_parts: Parts
-):
-    runner, _, state = runner_parts
-
-    class Config(BaseModel):
-        path: str
-
-    def create(_config: Config):
-        raise ValueError("/gone is not a directory")
-
-    monkeypatch.setitem(KINDS, "folder", Kind(Config, create))
-    assert await runner.sync(spec(settings={"path": "/gone"})) is None
-    status = await state.get(status_key("docs"))
-    assert status
-    assert "is not a directory" in status["last_error"]
-
-
 async def test_an_unexpected_failure_is_reported(source: ListSource, runner_parts: Parts):
     runner, library, state = runner_parts
 
@@ -293,23 +276,11 @@ async def test_only_one_worker_syncs_a_connector_at_a_time(source: ListSource, r
     assert await state.get("docs.lease") is None
 
 
-async def test_report_records_why_a_connector_did_not_start(runner_parts: Parts):
-    runner, _, state = runner_parts
-    await runner.report("broken", "owner: field required")
-    status = await state.get(status_key("broken"))
-    assert status
-    assert status["last_error"] == "owner: field required"
-
-
-async def test_schedule_runs_enabled_connectors_until_stopped(
-    source: ListSource, runner_parts: Parts
-):
+async def test_schedule_syncs_the_connector_until_stopped(source: ListSource, runner_parts: Parts):
     runner, library, _ = runner_parts
     source.records = [rec("a.md")]
     stop = asyncio.Event()
-    task = asyncio.create_task(
-        run_schedule(runner, [spec(), spec(name="off", enabled=False)], stop)
-    )
+    task = asyncio.create_task(run_schedule(runner, spec(), stop))
     for _ in range(50):
         if library.calls:
             break
@@ -340,72 +311,6 @@ def test_item_keys_are_safe_for_any_external_id():
 
 
 # --- settings ---------------------------------------------------------------
-
-
-def test_spec_needs_a_choice_of_who_can_read():
-    with pytest.raises(ValueError, match="choose who can read"):
-        spec(team_ids=[])
-    with pytest.raises(ValueError, match="not both"):
-        spec(public=True)
-    assert spec(team_ids=[], public=True).public
-
-
-def test_parse_reports_every_bad_connector_and_keeps_the_good_ones(tmp_path: pathlib.Path):
-    loaded = parse_specs(
-        [
-            {
-                "name": "ok",
-                "kind": "folder",
-                "owner": "a",
-                "public": True,
-                "settings": {"path": str(tmp_path)},
-            },
-            {
-                "name": "ok",
-                "kind": "folder",
-                "owner": "a",
-                "public": True,
-                "settings": {"path": str(tmp_path)},
-            },
-            {
-                "name": "nowhere",
-                "kind": "folder",
-                "owner": "a",
-                "public": True,
-                "settings": {"path": str(tmp_path / "missing")},
-            },
-            {"name": "weird", "kind": "ftp", "owner": "a", "public": True},
-            {"name": "Bad Name", "kind": "folder", "owner": "a", "public": True},
-            {"kind": "folder"},
-            "nonsense",
-        ]
-    )
-    assert [s.name for s in loaded.specs] == ["ok"]
-    assert "used twice" in loaded.errors["ok (entry 2)"]
-    assert "mount it first" in loaded.errors["nowhere"]
-    assert "unknown kind 'ftp'" in loaded.errors["weird"]
-    assert "name" in loaded.errors["Bad Name"]
-    assert "owner" in loaded.errors["#6"]
-    assert "#7" in loaded.errors
-
-
-def test_load_specs_reads_a_yaml_file(tmp_path: pathlib.Path):
-    f = tmp_path / "connectors.yaml"
-    f.write_text(
-        f"connectors:\n  - {{name: notes, kind: folder, owner: u1, public: true,"
-        f" settings: {{path: {tmp_path}}}}}\n"
-    )
-    assert [s.name for s in load_specs(str(f)).specs] == ["notes"]
-    f.write_text("")
-    assert load_specs(str(f)).specs == []
-    f.write_text("connectors: {a: 1}")
-    with pytest.raises(ValueError, match="`connectors:` list"):
-        load_specs(str(f))
-    f.write_text("a: [")
-    with pytest.raises(ValueError, match="cannot read"):
-        load_specs(str(f))
-    with pytest.raises(ValueError, match="cannot read"):
-        load_specs(str(tmp_path / "nope.yaml"))
 
 
 def test_metadata_names_the_connector_and_origin():
@@ -463,7 +368,7 @@ async def test_folder_end_to_end_with_the_runtime(tmp_path: pathlib.Path):
     (tmp_path / "a.md").write_text("one")
     (tmp_path / "b.md").write_text("two")
     library, state = FakeLibrary(), MemoryState()
-    runner = Runner(library, state, clock=Clock())
+    runner = Runner(library, state, folder_source, clock=Clock())
     s = spec(settings={"path": str(tmp_path)})
     await runner.sync(s)
     assert sorted(d[0] for d in library.docs.values()) == ["a.md", "b.md"]
@@ -475,24 +380,6 @@ async def test_folder_end_to_end_with_the_runtime(tmp_path: pathlib.Path):
         "a.md": b"one, edited",
         "c.md": b"three",
     }
-
-
-def test_settings_check_the_connectors_file(tmp_path: pathlib.Path):
-    def problems(**values: Any) -> list[str]:
-        found = Problems()
-        Settings(**values).check(found)
-        return found.items
-
-    assert problems() == []
-    assert problems(connectors_file=str(tmp_path / "missing.yaml"))[0].startswith(
-        "KNOWCEL_CONNECTORS_FILE: cannot read connectors file"
-    )
-    f = tmp_path / "c.yaml"
-    f.write_text("connectors: []")
-    assert problems(connectors_file=str(f)) == []
-    assert problems(connectors_file=str(f), connectors_upload_endpoint="nope") == [
-        "KNOWCEL_CONNECTORS_UPLOAD_ENDPOINT: must be host:port, got 'nope'"
-    ]
 
 
 # --- the key-value state ----------------------------------------------------
@@ -573,47 +460,11 @@ class FakeKv:
         return _Watcher([e for k, e in self.data.items() if k.startswith(subject[:-1])])
 
 
-async def test_invalid_entries_are_reported_under_keys_the_bucket_accepts(
-    source: ListSource,
-):
-    kv = FakeKv()
-    runner = Runner(FakeLibrary(), KvState(kv), clock=Clock())
-    loaded = parse_specs(
-        [
-            {"name": "Bad Name", "kind": "folder", "owner": "a", "public": True},
-            {"name": "x/y z!", "kind": "folder"},
-            {"kind": "folder"},
-            "nonsense",
-            {"name": "ok", "kind": "folder", "owner": "a", "public": True, "settings": {}},
-            {"name": "ok", "kind": "folder", "owner": "a", "public": True, "settings": {}},
-        ]
-    )
-    assert [s.name for s in loaded.specs] == ["ok"]
-    for name, error in loaded.errors.items():
-        await runner.report(name, error)  # raises InvalidKeyError on a bad key
-    assert len(kv.data) == len(loaded.errors) == 5
-    assert all(_KEY.match(k) for k in kv.data)
-    # A valid connector is not affected by invalid ones.
-    assert await runner.sync(spec()) is not None
-
-
-def test_a_later_valid_entry_is_not_rejected_for_the_name_of_an_invalid_one(
-    tmp_path: pathlib.Path,
-):
-    good = {"kind": "folder", "owner": "a", "public": True, "settings": {"path": str(tmp_path)}}
-    loaded = parse_specs(
-        [{"name": "dup", "kind": "ftp", "owner": "a", "public": True}, {"name": "dup", **good}]
-    )
-    assert [s.name for s in loaded.specs] == ["dup"]
-    assert "unknown kind" in loaded.errors["dup (entry 1)"]
-    assert "dup" not in loaded.errors
-
-
 async def test_a_state_failure_does_not_end_the_schedule_and_the_lease_is_released(
     source: ListSource,
 ):
     kv = FakeKv()
-    runner = Runner(FakeLibrary(), KvState(kv), clock=Clock(), holder="w1")
+    runner = Runner(FakeLibrary(), KvState(kv), lambda _s: source, clock=Clock(), holder="w1")
     source.records = [rec("a.md")]
     kv.broken = {"put"}
     assert await runner.sync(spec()) is not None  # does not raise
@@ -637,7 +488,9 @@ async def test_the_schedule_survives_a_failing_sync(source: ListSource):
 
     stop = asyncio.Event()
     s = spec(interval_seconds=10)
-    task = asyncio.create_task(run_schedule(Boom(FakeLibrary(), MemoryState()), [s], stop))
+    task = asyncio.create_task(
+        run_schedule(Boom(FakeLibrary(), MemoryState(), lambda _s: source), s, stop)
+    )
     await asyncio.sleep(0.05)
     assert not task.done()
     stop.set()
@@ -658,7 +511,7 @@ async def test_the_lease_is_renewed_while_a_long_sync_runs(
             return await super().acquire(key, holder, ttl)
 
     state = Counting(FakeKv(), clock=lambda: 0)
-    runner = Runner(FakeLibrary(), state, clock=Clock(), holder="w1")
+    runner = Runner(FakeLibrary(), state, lambda _s: source, clock=Clock(), holder="w1")
     source.records = [rec(f"{i}.md") for i in range(10)]
     assert await runner.sync(spec()) is not None
     assert state.acquires > 1
@@ -718,6 +571,19 @@ async def test_a_new_empty_item_can_be_filled_later_and_removed(
     assert len(library.docs) == 1
 
 
+def test_state_keys_of_any_instance_name_are_valid_and_apart():
+    for name in ["docs", "My Docs", "a.b", "x/y z!", "Ünï", "docs.item.x"]:
+        for key in (status_key(name), lease_key(name), item_key(name, "e"), item_prefix(name)):
+            assert _KEY.match(key), (name, key)
+        assert item_key(name, "e").startswith(item_prefix(name))
+    names = ["docs", "My Docs", "my docs", "a.b", "a_b"]
+    assert len({status_key(n) for n in names}) == len(names)
+    # A plain name keeps the keys it always had.
+    assert status_key("docs") == "docs.status"
+    assert lease_key("docs") == "docs.lease"
+    assert not item_key("docs", "e").startswith(item_prefix("docs-2"))
+
+
 async def test_a_source_that_lists_nothing_does_not_delete_every_document(
     source: ListSource, runner_parts: Parts
 ):
@@ -734,7 +600,7 @@ async def test_a_source_that_lists_nothing_does_not_delete_every_document(
 
 async def test_the_sweep_lists_items_in_one_read(source: ListSource):
     kv = FakeKv()
-    runner = Runner(FakeLibrary(), KvState(kv), clock=Clock())
+    runner = Runner(FakeLibrary(), KvState(kv), lambda _s: source, clock=Clock())
     source.records = [rec("a.md"), rec("b.md", "two")]
     await runner.sync(spec())
     source.records = [rec("a.md")]
@@ -749,7 +615,7 @@ async def test_the_folder_is_an_error_when_it_cannot_be_read(tmp_path: pathlib.P
     folder.mkdir()
     (folder / "a.md").write_text("one")
     library, state = FakeLibrary(), MemoryState()
-    runner = Runner(library, state, clock=Clock())
+    runner = Runner(library, state, folder_source, clock=Clock())
     s = spec(settings={"path": str(folder)})
     await runner.sync(s)
     (folder / "a.md").unlink()
@@ -775,7 +641,7 @@ async def test_unreadable_paths_fail_the_run_instead_of_shrinking_the_listing(
     locked.mkdir()
     (locked / "b.md").write_text("two")
     library, state = FakeLibrary(), MemoryState()
-    runner = Runner(library, state, clock=Clock())
+    runner = Runner(library, state, folder_source, clock=Clock())
     s = spec(settings={"path": str(tmp_path)})
     await runner.sync(s)
     assert len(library.docs) == 2

@@ -1,49 +1,25 @@
 # Connectors
 
-A connector keeps documents in step with an external system. The ingestion worker runs the connectors listed in its connectors file on a schedule: it lists what the source has, adds documents for new items, replaces the file of changed ones and deletes the documents of items that are gone. Everything it creates goes through the same upload, processing and access rules as a user's upload. The `folder` connector watches a directory; two more, `showcase_engineering` and `showcase_logistics`, read the mock systems of the [showcase](#showcase-connectors). To write one, see [Build a connector](../connectors.md). The runtime lives in `modules/ingestion/worker/src/knowcel_ingestion_worker/connectors/`.
+A connector keeps documents in step with an external system. The ingestion worker syncs the connector instances administrators added on a schedule: it lists what the source has, adds documents for new items, replaces the file of changed ones and deletes the documents of items that are gone. Everything it creates goes through the same upload, processing and access rules as a user's upload. The `folder` connector watches a directory; two more, `showcase_engineering` and `showcase_logistics`, read the mock systems of the [showcase](#showcase-connectors). To write one, see [Build a connector](../connectors.md). The runtime lives in `modules/ingestion/worker/src/knowcel_ingestion_worker/connectors/`.
 
-## Configure a connector
+## How instances run
 
-Connectors are listed in a YAML file, `KNOWCEL_CONNECTORS_FILE` of the ingestion worker (`modules/ingestion/connectors.yaml` in the compose stack, or the file `KNOWCEL_CONNECTORS_CONFIG` points to). Restart `ingestion-worker` after changing it.
+There is no connectors file. Administrators add connector services and instances ([below](#connector-services-registry-tokens-and-secrets)); the ingestion service stores them and the worker reads them with the internal `ListManagedConnectors`. The worker starts one schedule per instance that syncs (`interval_seconds` apart, the first run at once) and reloads when the service publishes `connectors_changed` and every five minutes. When the instances cannot be read, what runs keeps running.
 
-```yaml
-connectors:
-  - name: handbook          # lower-case letters, digits, "-" and "_"; names the origin shown on documents
-    kind: folder
-    owner: 3f5c6d3e-...     # the id of the platform admin the connector runs as
-    team_ids: [8a1b...]     # who can read what it syncs ...
-    # public: true          # ... or everyone; one of the two is required
-    interval_seconds: 300   # time between the starts of two syncs, at least 10
-    sync: true              # copy the source into documents; false for a connector that is only searched live
-    live_search: false      # also search the source at question time (see below)
-    enabled: true
-    settings:               # specific to the kind
-      path: /watch
-      recursive: true
-```
-
-- **Owner.** The connector acts as this user, who must be a platform admin; documents are owned by them. A connector whose owner is not a platform admin does not sync and reports that as its error.
-- **Sharing.** The documents are shared with `team_ids` (the owner has to be a member of each) or public. The document module has no private mode for documents yet, so there is no default: a connector that sets neither is rejected.
-- **Invalid entries** never stop the others. The worker logs the problem and records it as that entry's error. The status of an entry that has no valid name is stored under `invalid.<name>-<hash>.status`; an entry whose name is also used by a valid one gets the suffix `(entry n)` in its name. Only valid entries claim a name, so a valid entry is not rejected because an earlier invalid one has the same name.
+- **Owner.** An instance acts as the platform admin who created it; documents are owned by them. If they stop being a platform admin the instance does not sync and reports that as its error.
+- **Sharing.** The documents are shared with the instance's teams or public.
+- **A service that is down** fails that sync with a message (an unreachable service, a refused secret, the problem the service names) and deletes no document; the next interval tries again. A service that lists every item (`complete`) never has documents deleted from an empty listing.
 
 ## Live search
 
-A connector whose kind implements `search` can also be asked at question time, so that fast-changing data does not have to be synced. Chat asks every such connector the user may read while it searches documents, merges what they return with the document passages and cites it; the answer's sources show the connector's name, a **Live** label and a link to the original. See [Build a connector](../connectors.md#searchquery-limit-optional).
+An instance whose service has the `search` capability can also be asked at question time, so that fast-changing data does not have to be synced. Chat asks every such connector the user may read while it searches documents, merges what they return with the document passages and cites it; the answer's sources show the connector's name, a **Live** label and a link to the original. See [Build a connector](../connectors.md#searchquery-limit-optional).
 
-```yaml
-  - name: stock
-    kind: folder            # kinds that implement search; the folder searches its text files
-    owner: 3f5c6d3e-...
-    public: true
-    sync: false             # live only: nothing is copied
-    live_search: true
-    settings: {path: /watch}
-```
+Set `live_search` on an instance (and `sync: false` for one that is only searched live).
 
-- **Opt in.** Live search is off until `live_search: true`. A live search runs with the connector's own access to the source, not the asking user's, and a connector cannot filter by user. So everyone who may read the connector (`public: true`, or a member of one of its `team_ids`) sees whatever its search returns, and you should only enable it for sources where that is fine. Only a platform admin can change this file, and the connector's owner must be a platform admin when it is searched (as for syncing). With iam down, only public connectors are searched.
+- **Opt in.** Live search is off until an administrator turns on `live_search` for the instance. A live search runs with the connector's own access to the source, not the asking user's, and a connector cannot filter by user. So everyone who may read the connector (it is public, or a member of one of its teams) sees whatever its search returns, and you should only enable it for sources where that is fine. Only a platform admin can change an instance. With iam down, only public connectors are searched.
 - **Scope.** A conversation limited to chosen documents does not ask connectors; one limited to teams asks only connectors shared with those teams.
-- **Failures.** Connectors are asked concurrently with a timeout (`KNOWCEL_CONNECTOR_SEARCH_TIMEOUT` of `ingestion-service`, 5 s). One that fails or is too slow is skipped; the answer then says **Some sources were unavailable** and names it, and the other sources still answer. With `ingestion-service` or the worker stopped, chat answers from documents alone. Chat asks with its own `KNOWCEL_CONNECTORS_TIMEOUT` (8 s), `KNOWCEL_CONNECTORS_TOP_K` snippets per connector and ranks them with `KNOWCEL_CONNECTORS_SCORE`; `KNOWCEL_CONNECTORS_ENABLED=false` turns live retrieval off. See [Configuration](../configuration.md).
-- **How it is reached.** Chat calls `IngestionService.SearchConnectors`; the service asks the worker over NATS (request/reply on `knowcel.connectors.search`), see [ADR 0015](../adr/0015-live-retrieval-through-connectors.md). Run at least one `ingestion-worker` for it to work.
+- **Failures.** Connectors are asked concurrently with a timeout (`KNOWCEL_CONNECTOR_SEARCH_TIMEOUT` of `ingestion-service`, 5 s). One that fails or is too slow is skipped; the answer then says **Some sources were unavailable** and names it, and the other sources still answer. With `ingestion-service` stopped, chat answers from documents alone. Chat asks with its own `KNOWCEL_CONNECTORS_TIMEOUT` (8 s), `KNOWCEL_CONNECTORS_TOP_K` snippets per connector and ranks them with `KNOWCEL_CONNECTORS_SCORE`; `KNOWCEL_CONNECTORS_ENABLED=false` turns live retrieval off. See [Configuration](../configuration.md).
+- **How it is reached.** Chat calls `IngestionService.SearchConnectors`; the service calls `POST /v1/search` of each instance's service over HTTP, with the instance's settings and the service's bearer secret ([ADR 0017](../adr/0017-connectors-are-services.md), which replaces the NATS hop of [ADR 0015](../adr/0015-live-retrieval-through-connectors.md)). The worker is not involved.
 
 ## Connector services: registry, tokens and secrets
 

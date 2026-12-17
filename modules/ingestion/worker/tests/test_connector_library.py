@@ -1,3 +1,4 @@
+import dataclasses
 import json
 from typing import Any
 
@@ -72,9 +73,7 @@ class FakeIam:
         return iam_pb2.ResolveCallerResponse(user_id="u", platform_admin=self.admin)
 
 
-SPEC = ConnectorSpec(
-    name="docs", kind="folder", owner="admin-1", team_ids=["t1"], settings={"path": "."}
-)
+SPEC = ConnectorSpec(name="docs", kind="wiki", owner="admin-1", team_ids=["t1"])
 RECORD = Record(
     external_id="a.md", filename="a.md", title="A", source_url="file:///a.md", metadata={"k": "v"}
 )
@@ -117,7 +116,7 @@ async def test_create_uploads_as_the_owner_to_the_chosen_teams():
 
 async def test_public_connectors_upload_publicly():
     library, ingestion, *_ = build()
-    public = SPEC.model_copy(update={"team_ids": [], "public": True})
+    public = dataclasses.replace(SPEC, team_ids=[], public=True)
     await library.create(public, RECORD, b"x")
     assert ingestion.calls[0][1].access == ingestion_pb2.ACCESS_PUBLIC
 

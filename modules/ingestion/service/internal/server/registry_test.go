@@ -330,6 +330,9 @@ func TestSecretsAppearInNoResponseLogOrEvent(t *testing.T) {
 	if err != nil || len(managed.GetConnectors()) != 1 {
 		t.Fatalf("managed = %v, %v", managed, err)
 	}
+	if m := managed.GetConnectors()[0]; m.GetServiceKind() != h.svc.Kind || m.GetComplete() != h.svc.Complete {
+		t.Errorf("managed service kind %q complete %v, want %q %v", m.GetServiceKind(), m.GetComplete(), h.svc.Kind, h.svc.Complete)
+	}
 	if got := managed.GetConnectors()[0].GetSettings().AsMap()["token"]; got != apiSecret {
 		t.Errorf("managed token = %v, want the stored secret", got)
 	}

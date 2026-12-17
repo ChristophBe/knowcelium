@@ -5,7 +5,6 @@ from typing import Any
 import httpx
 import pytest
 from knowcel_ingestion_worker.connectors.model import ConnectorError
-from knowcel_ingestion_worker.connectors.registry import KINDS
 from knowcel_ingestion_worker.connectors.showcase_engineering import (
     ShowcaseEngineeringConfig,
     ShowcaseEngineeringConnector,
@@ -152,6 +151,5 @@ async def test_meets_the_connector_contract(fake_system: FakeSystems):
     await check_connector(Bound, {"base_url": URL}, invalid=[{}, {"base_url": "nope"}, {"x": 1}])
 
 
-def test_is_registered_and_not_searchable():
-    assert KINDS["showcase_engineering"].config is ShowcaseEngineeringConfig
+def test_is_not_searchable():
     assert not ShowcaseEngineeringConnector.searchable()

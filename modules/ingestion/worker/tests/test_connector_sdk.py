@@ -5,7 +5,6 @@ from datetime import datetime
 import pytest
 from knowcel_ingestion_worker.connectors import Connector, ConnectorError, Record, Snippet
 from knowcel_ingestion_worker.connectors.folder import FolderConnector
-from knowcel_ingestion_worker.connectors.registry import KINDS, Kind
 from knowcel_ingestion_worker.connectors.testkit import MemoryLibrary, check_connector
 from pydantic import BaseModel, ConfigDict
 
@@ -144,23 +143,6 @@ async def test_the_kit_reports_a_sync_that_did_not_run():
 
     with pytest.raises(AssertionError, match="did not run: the server is down"):
         await check_connector(Flaky, {})
-
-
-def test_a_connector_without_settings_model_is_rejected_clearly():
-    class Bare(Connector[NotesConfig]):
-        async def list_changes(self, since: datetime | None) -> AsyncIterator[Record]:
-            return
-            yield
-
-    with pytest.raises(TypeError, match="config_model"):
-        Kind.of(Bare)
-
-
-async def test_the_kit_leaves_the_registry_as_it_was():
-    before = dict(KINDS)
-    await check_connector(ListOnly, {})
-    assert before == KINDS
-    assert isinstance(KINDS["folder"], Kind)
 
 
 async def test_the_memory_library_behaves_like_the_document_library():

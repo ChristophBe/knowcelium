@@ -48,11 +48,11 @@ type Server struct {
 	log     *slog.Logger
 	// PollInterval controls how often WatchJob checks for changes.
 	PollInterval time.Duration
-	// connectorSearch reaches the connector runtime for live search.
+	// connectorSearch searches the connector services live.
 	connectorSearch ConnectorSearcher
 }
 
-// ConnectorSearcher asks the connector runtime to search its connectors live.
+// ConnectorSearcher searches the connector services live.
 type ConnectorSearcher interface {
 	Search(ctx context.Context, req *ingestionv1.ConnectorSearchRequest) (*ingestionv1.ConnectorSearchReply, error)
 }
@@ -321,7 +321,7 @@ func (s *Server) SearchConnectors(ctx context.Context, req *ingestionv1.SearchCo
 		ScopeTeamIds:  scope,
 	})
 	switch {
-	case errors.Is(err, connectors.ErrUnavailable), errors.Is(err, connectors.ErrTimeout):
+	case errors.Is(err, connectors.ErrUnavailable):
 		s.log.WarnContext(ctx, "search connectors", "error", err)
 		return nil, status.Error(codes.Unavailable, err.Error())
 	case errors.Is(err, context.Canceled):

@@ -365,11 +365,10 @@ export const ConnectorsConfiguredSchema: GenMessage<ConnectorsConfigured> = /*@_
   messageDesc(file_knowcel_ingestion_v1_events, 7);
 
 /**
- * Request/reply, not events: the ingestion service asks the worker's connector
- * runtime for live search results with a core NATS request on subject
- * knowcel.connectors.search (outside the INGESTION stream, which would
- * acknowledge the request instead of the worker). Workers share the queue
- * group "ingestion-worker". See docs/adr/0015-live-retrieval-through-connectors.md.
+ * The request and reply of SearchConnectors' search of the connector services
+ * (docs/adr/0017-connectors-are-services.md): the ingestion service asks each
+ * instance over HTTP (/v1/search). Once also sent over NATS to the worker
+ * (ADR 0015); that subject is gone.
  *
  * @generated from message knowcel.ingestion.v1.ConnectorSearchRequest
  */
