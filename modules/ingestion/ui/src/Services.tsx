@@ -190,8 +190,9 @@ export function Services() {
         }}
         fallbackFocus={list}
       >
-        This service is at an http address, so the settings and secrets Knowcelium sends to it are
-        not encrypted. Approve it only on a trusted network.
+        {brandText(
+          "This service is at an http address, so the settings and secrets Knowcelium sends to it are not encrypted. Approve it only on a trusted network.",
+        )}
       </ConfirmDialog>
       <ConfirmDialog
         open={removing !== null}
