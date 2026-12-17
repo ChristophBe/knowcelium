@@ -35,7 +35,7 @@ To let a service register itself:
 
 1. Select **Create registration token**, give it a label such as the service's name and choose how long it stays valid.
 2. Select **Create token**. The token is shown once; select **Copy token** and give it to the service's operator before you close the dialog. A token works once.
-3. When the service starts, it appears as **Pending approval**. Check its name and address, then select **Approve**, or **Reject** if you don't know it. An approved service is online after its next heartbeat. A rejected service can register again with a new token after you removed it.
+3. When the service starts, it appears as **Pending approval**. Check its name and address, then select **Approve**, or **Reject** if you don't know it. For a service at an http address, Knowcelium first asks you to confirm, because settings and secrets are then sent unencrypted. An approved service is online after its next heartbeat. A rejected service can register again with a new token after you removed it.
 
 To add a service yourself, select **Add service by URL**, enter its address and, if it checks one, its secret, and select **Add service**. The secret is stored encrypted and never shown again. An address that starts with http needs **Allow http**, because settings and secrets are then sent unencrypted. If the address is refused or the service doesn't answer as a connector service, the dialog says why.
 

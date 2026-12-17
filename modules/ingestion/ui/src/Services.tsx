@@ -55,15 +55,19 @@ export function Services() {
   const [tokenOpen, setTokenOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [removing, setRemoving] = useState<ConnectorService | null>(null);
+  // A service at an http address is approved only after the admin accepted what that means.
+  const [httpApproval, setHttpApproval] = useState<ConnectorService | null>(null);
   const list = useRef<HTMLDivElement>(null);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: SERVICES_KEY });
   const decide = useMutation({
-    mutationFn: async (v: { service: ConnectorService; approve: boolean }) => {
-      if (v.approve) await client.approveConnectorService({ id: v.service.id });
-      else await client.rejectConnectorService({ id: v.service.id });
+    mutationFn: async (v: { service: ConnectorService; approve: boolean; allowHttp?: boolean }) => {
+      if (v.approve) {
+        await client.approveConnectorService({ id: v.service.id, allowHttp: v.allowHttp ?? false });
+      } else await client.rejectConnectorService({ id: v.service.id });
     },
     onSuccess: async (_, { service, approve }) => {
+      setHttpApproval(null);
       toast.success(approve ? `${service.name} approved` : `${service.name} rejected`);
       await refresh();
     },
@@ -124,7 +128,7 @@ export function Services() {
               </Button>
             </div>
           )}
-          <ErrorMessage error={registryError(decide.error)} />
+          <ErrorMessage error={formError(decide.error)} />
           {rows.length === 0 ? (
             <Card>
               <EmptyState
@@ -154,7 +158,11 @@ export function Services() {
                       key={s.id}
                       service={s}
                       busy={decide.isPending}
-                      onDecide={(approve) => decide.mutate({ service: s, approve })}
+                      onDecide={(approve) =>
+                        approve && s.url.startsWith("http://")
+                          ? setHttpApproval(s)
+                          : decide.mutate({ service: s, approve })
+                      }
                       onRemove={() => setRemoving(s)}
                     />
                   ))}
@@ -167,6 +175,24 @@ export function Services() {
 
       <TokenDialog open={tokenOpen} onClose={() => setTokenOpen(false)} />
       <AddServiceDialog open={addOpen} onClose={() => setAddOpen(false)} onAdded={refresh} />
+      <ConfirmDialog
+        open={httpApproval !== null}
+        title={`Approve ${httpApproval?.name ?? "service"} over http?`}
+        confirmLabel="Approve over http"
+        pending={decide.isPending}
+        error={registryError(decide.error)?.message}
+        onConfirm={() =>
+          httpApproval && decide.mutate({ service: httpApproval, approve: true, allowHttp: true })
+        }
+        onCancel={() => {
+          decide.reset();
+          setHttpApproval(null);
+        }}
+        fallbackFocus={list}
+      >
+        This service is at an http address, so the settings and secrets Knowcelium sends to it are
+        not encrypted. Approve it only on a trusted network.
+      </ConfirmDialog>
       <ConfirmDialog
         open={removing !== null}
         title={`Remove ${removing?.name ?? "service"}?`}

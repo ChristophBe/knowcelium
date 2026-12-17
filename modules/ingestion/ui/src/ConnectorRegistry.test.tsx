@@ -186,6 +186,20 @@ describe("services", () => {
     expect(first<Req>(calls.approve).id).toBe("p");
   });
 
+  it("asks before approving a service at an http address, and allows http then", async () => {
+    const { transport, calls } = registry([
+      service({ id: "h", url: "http://svc.local", status: Status.PENDING }),
+    ]);
+    open(transport);
+    fireEvent.click(await screen.findByRole("button", { name: "Approve Wiki" }));
+    expect(calls.approve).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/not encrypted/)).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Approve over http" }));
+    await waitFor(() => expect(calls.approve).toHaveBeenCalledOnce());
+    expect(first<{ allowHttp: boolean }>(calls.approve).allowHttp).toBe(true);
+  });
+
   it("rejects a pending service", async () => {
     const { transport, calls } = registry([service({ id: "p", status: Status.PENDING })]);
     open(transport);
