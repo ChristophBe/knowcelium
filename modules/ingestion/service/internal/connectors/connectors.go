@@ -1,5 +1,6 @@
 // Package connectors keeps what the worker reports about its connectors and
-// derives their health for ListConnectors and GetConnector.
+// derives their health for ListConnectors and GetConnector, and searches the
+// connector services live.
 package connectors
 
 import (

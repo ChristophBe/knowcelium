@@ -552,13 +552,17 @@ class ListManagedConnectorsResponse(_message.Message):
     def __init__(self, connectors: _Optional[_Iterable[_Union[ManagedConnector, _Mapping]]] = ...) -> None: ...
 
 class ManagedConnector(_message.Message):
-    __slots__ = ("instance", "service_url", "service_secret", "settings")
+    __slots__ = ("instance", "service_url", "service_secret", "settings", "service_kind", "complete")
     INSTANCE_FIELD_NUMBER: _ClassVar[int]
     SERVICE_URL_FIELD_NUMBER: _ClassVar[int]
     SERVICE_SECRET_FIELD_NUMBER: _ClassVar[int]
     SETTINGS_FIELD_NUMBER: _ClassVar[int]
+    SERVICE_KIND_FIELD_NUMBER: _ClassVar[int]
+    COMPLETE_FIELD_NUMBER: _ClassVar[int]
     instance: ConnectorInstance
     service_url: str
     service_secret: str
     settings: _struct_pb2.Struct
-    def __init__(self, instance: _Optional[_Union[ConnectorInstance, _Mapping]] = ..., service_url: _Optional[str] = ..., service_secret: _Optional[str] = ..., settings: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ...) -> None: ...
+    service_kind: str
+    complete: bool
+    def __init__(self, instance: _Optional[_Union[ConnectorInstance, _Mapping]] = ..., service_url: _Optional[str] = ..., service_secret: _Optional[str] = ..., settings: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., service_kind: _Optional[str] = ..., complete: _Optional[bool] = ...) -> None: ...

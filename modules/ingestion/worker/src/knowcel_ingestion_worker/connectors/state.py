@@ -50,24 +50,34 @@ class State(Protocol):
     async def release(self, key: str, holder: str) -> None: ...
 
 
+def _base(connector: str) -> str:
+    """What the keys of a connector start with. A name that is not a plain
+    key part (instance names may hold spaces, dots, any text) is encoded: it
+    must not collide with a plain name or with the prefix of another."""
+    if re.fullmatch(NAME_PATTERN, connector):
+        return connector
+    safe = re.sub(r"[^a-zA-Z0-9]+", "_", connector).strip("_")[:40]
+    digest = hashlib.sha256(connector.encode()).hexdigest()[:10]
+    return f"invalid.{safe}-{digest}"
+
+
+def item_prefix(connector: str) -> str:
+    """The prefix of the keys of a connector's items."""
+    return f"{_base(connector)}.item."
+
+
 def item_key(connector: str, external_id: str) -> str:
     """The key of an item; external ids are arbitrary text, keys are not."""
-    return f"{connector}.item.{hashlib.sha256(external_id.encode()).hexdigest()[:40]}"
+    return f"{item_prefix(connector)}{hashlib.sha256(external_id.encode()).hexdigest()[:40]}"
 
 
 def status_key(connector: str) -> str:
-    """The key of a connector's status. The name of a connector that is not
-    valid (it is only reported) is encoded: it may hold characters a key
-    cannot, and must not collide with a valid name."""
-    if re.fullmatch(NAME_PATTERN, connector):
-        return f"{connector}.status"
-    safe = re.sub(r"[^a-zA-Z0-9]+", "_", connector).strip("_")[:40]
-    digest = hashlib.sha256(connector.encode()).hexdigest()[:10]
-    return f"invalid.{safe}-{digest}.status"
+    """The key of a connector's status."""
+    return f"{_base(connector)}.status"
 
 
 def lease_key(connector: str) -> str:
-    return f"{connector}.lease"
+    return f"{_base(connector)}.lease"
 
 
 class MemoryState:

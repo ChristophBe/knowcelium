@@ -8,10 +8,7 @@ from typing import Any
 import pytest
 from google.protobuf.message import Message
 from knowcel.ingestion.v1 import events_pb2
-from knowcel_ingestion_worker.config import Settings
-from knowcel_ingestion_worker.connectors import service
 from knowcel_ingestion_worker.connectors.model import ConnectorError, Record
-from knowcel_ingestion_worker.connectors.registry import KINDS, Kind
 from knowcel_ingestion_worker.connectors.reporting import (
     SUBJECT_CONFIGURED,
     SUBJECT_SYNCED,
@@ -21,11 +18,10 @@ from knowcel_ingestion_worker.connectors.reporting import (
     SyncResult,
 )
 from knowcel_ingestion_worker.connectors.runner import Runner
-from knowcel_ingestion_worker.connectors.service import announce
-from knowcel_ingestion_worker.connectors.spec import ConnectorSpec, parse_specs
+from knowcel_ingestion_worker.connectors.service import Fleet, manage
+from knowcel_ingestion_worker.connectors.spec import ConnectorSpec
 from knowcel_ingestion_worker.connectors.state import MemoryState
 from knowcel_ingestion_worker.connectors.testkit import MemoryLibrary
-from pydantic import BaseModel
 
 
 class FakeLibrary(MemoryLibrary):
@@ -71,7 +67,7 @@ def rec(id: str, text: str = "hello") -> Record:
 
 
 def spec() -> ConnectorSpec:
-    return ConnectorSpec(name="docs", kind="folder", owner="admin-1", team_ids=["t"], settings={})
+    return ConnectorSpec(name="docs", kind="wiki", owner="admin-1", team_ids=["t"])
 
 
 class Published:
@@ -93,15 +89,9 @@ class Published:
         return [m for _, m, _ in self.events if isinstance(m, events_pb2.ConnectorSynced)]
 
 
-class Anything(BaseModel):
-    pass
-
-
 @pytest.fixture
-def source(monkeypatch: pytest.MonkeyPatch) -> ListSource:
-    src = ListSource()
-    monkeypatch.setitem(KINDS, "folder", Kind(Anything, lambda _c: src))
-    return src
+def source() -> ListSource:
+    return ListSource()
 
 
 @pytest.fixture
@@ -115,9 +105,14 @@ def library() -> FakeLibrary:
 
 
 @pytest.fixture
-def runner(published: Published, library: FakeLibrary) -> Runner:
+def runner(published: Published, library: FakeLibrary, source: ListSource) -> Runner:
     return Runner(
-        library, MemoryState(), clock=Clock(), holder="w1", reporter=EventReporter(published)
+        library,
+        MemoryState(),
+        lambda _s: source,
+        clock=Clock(),
+        holder="w1",
+        reporter=EventReporter(published),
     )
 
 
@@ -131,7 +126,7 @@ async def test_a_successful_sync_is_reported_with_its_times_and_documents(
     assert event.outcome == events_pb2.SYNC_OUTCOME_SUCCEEDED
     assert event.documents == 2
     assert event.error == ""
-    assert (event.kind, event.enabled, event.interval_seconds) == ("folder", True, 300)
+    assert (event.kind, event.enabled, event.interval_seconds) == ("wiki", True, 300)
     assert event.start_time.ToDatetime(tzinfo=UTC) < event.end_time.ToDatetime(tzinfo=UTC)
     subject, _, dedupe_id = published.events[0]
     assert subject == SUBJECT_SYNCED
@@ -187,7 +182,9 @@ async def test_a_sync_another_worker_holds_the_lease_for_is_not_reported(
     source: ListSource, library: FakeLibrary, published: Published
 ):
     state = MemoryState()
-    runner = Runner(library, state, clock=Clock(), reporter=EventReporter(published))
+    runner = Runner(
+        library, state, lambda _s: source, clock=Clock(), reporter=EventReporter(published)
+    )
     assert await state.acquire("docs.lease", "other", 600)
     await runner.sync(spec())
     assert published.events == []
@@ -197,7 +194,11 @@ async def test_a_failing_publish_does_not_fail_the_sync(
     source: ListSource, library: FakeLibrary, caplog: pytest.LogCaptureFixture
 ):
     runner = Runner(
-        library, MemoryState(), clock=Clock(), reporter=EventReporter(Published(fail=True))
+        library,
+        MemoryState(),
+        lambda _s: source,
+        clock=Clock(),
+        reporter=EventReporter(Published(fail=True)),
     )
     source.records = [rec("a.md")]
     outcome = await runner.sync(spec())
@@ -206,34 +207,21 @@ async def test_a_failing_publish_does_not_fail_the_sync(
     assert "cannot report" in caplog.text
 
 
-async def test_the_configured_connectors_are_announced_valid_or_not(
-    source: ListSource, published: Published
-):
-    loaded = parse_specs(
-        [
-            {
-                "name": "docs",
-                "kind": "folder",
-                "owner": "a",
-                "public": True,
-                "interval_seconds": 60,
-            },
-            {"name": "off", "kind": "folder", "owner": "a", "public": True, "enabled": False},
-            {"name": "broken", "kind": "nope", "owner": "a", "public": True},
-        ]
-    )
+async def test_the_configured_connectors_are_announced(published: Published):
+    specs = [
+        ConnectorSpec(name="docs", kind="wiki", owner="a", public=True, interval_seconds=60),
+        ConnectorSpec(name="off", kind="wiki", owner="a", public=True, enabled=False),
+    ]
     at = datetime(2026, 1, 1, tzinfo=UTC)
-    await EventReporter(published).configured(loaded, at)
+    await EventReporter(published).configured(specs, at)
     ((subject, event, _),) = published.events
     assert subject == SUBJECT_CONFIGURED
     assert isinstance(event, events_pb2.ConnectorsConfigured)
     by_name: dict[str, Any] = {c.name: c for c in event.connectors}
-    assert set(by_name) == {"docs", "off", "broken"}
-    assert (by_name["docs"].kind, by_name["docs"].interval_seconds) == ("folder", 60)
+    assert set(by_name) == {"docs", "off"}
+    assert (by_name["docs"].kind, by_name["docs"].interval_seconds) == ("wiki", 60)
     assert by_name["docs"].enabled
     assert not by_name["off"].enabled
-    assert "unknown kind" in by_name["broken"].error
-    assert by_name["docs"].error == ""
     assert event.time.ToDatetime(tzinfo=UTC) == at
 
 
@@ -254,7 +242,9 @@ async def test_an_unreadable_state_store_leaves_the_document_count_unknown(
                 raise ConnectionError("nats is down")
             return await super().get(key)
 
-    runner = Runner(library, BrokenState(), clock=Clock(), reporter=EventReporter(published))
+    runner = Runner(
+        library, BrokenState(), lambda _s: source, clock=Clock(), reporter=EventReporter(published)
+    )
     await runner.sync(spec())
     (event,) = published.synced()
     assert event.outcome == events_pb2.SYNC_OUTCOME_FAILED
@@ -263,11 +253,15 @@ async def test_an_unreadable_state_store_leaves_the_document_count_unknown(
 
 
 async def test_the_configured_connectors_are_announced_again_until_stopped(
-    source: ListSource, published: Published
+    source: ListSource, published: Published, runner: Runner
 ):
     stop = asyncio.Event()
+
+    async def load() -> list[ConnectorSpec]:
+        return []
+
     task = asyncio.create_task(
-        announce(EventReporter(published), parse_specs([]), stop, every=0.01)
+        manage(load, Fleet(runner), EventReporter(published), asyncio.Event(), stop, every=0.01)
     )
     await asyncio.wait_for(published.three.wait(), 5)
     stop.set()
@@ -275,31 +269,7 @@ async def test_the_configured_connectors_are_announced_again_until_stopped(
     assert {subject for subject, _, _ in published.events} == {SUBJECT_CONFIGURED}
 
 
-async def test_a_worker_without_a_connectors_file_announces_none(published: Published):
-    class Subscription:
-        async def unsubscribe(self) -> None:
-            pass
-
-    class Nats:
-        async def subscribe(self, *_: object, **__: object) -> Subscription:
-            return Subscription()
-
-    settings = Settings(connectors_file="")
-    stop = asyncio.Event()
-
-    async def publish_then_stop(subject: str, message: Message, dedupe_id: str) -> None:
-        await published(subject, message, dedupe_id)
-        stop.set()  # it keeps answering live searches until stopped
-
-    async with asyncio.timeout(5):
-        await service.run(settings, Nats(), None, None, publish_then_stop, stop)  # type: ignore[arg-type]
-    ((subject, event, _),) = published.events
-    assert subject == SUBJECT_CONFIGURED
-    assert isinstance(event, events_pb2.ConnectorsConfigured)
-    assert len(event.connectors) == 0
-
-
 async def test_the_null_reporter_does_nothing():
     reporter = NullReporter()
-    await reporter.configured(parse_specs([]), datetime.now(UTC))
+    await reporter.configured([], datetime.now(UTC))
     await reporter.synced(SyncReport("x", SyncResult.SUCCEEDED, None, datetime.now(UTC), 0))

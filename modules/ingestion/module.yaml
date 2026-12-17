@@ -25,8 +25,8 @@ ui: "@knowcel/module-ingestion"
 # The upload page lists the user's teams (iam) to share new documents with; without
 # iam it offers none. The service also asks iam for the caller's teams when
 # chat searches connectors live (SearchConnectors); without iam only public
-# connectors are searched. It reaches the worker for that with a NATS request on
-# knowcel.connectors.search (docs/adr/0015-live-retrieval-through-connectors.md).
+# connectors are searched. It calls /v1/search of the connector services itself
+# over HTTP (docs/adr/0017-connectors-are-services.md); the worker only syncs.
 depends_on: [document, llm, iam]
 consumes:
   - knowcel.ingestion.uploaded   # ingestion-worker

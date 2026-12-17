@@ -155,3 +155,30 @@ func infoFromAPI(raw connectorapi.Info) (Info, error) {
 	}
 	return info, nil
 }
+
+// Snippet is a passage a service found for a live search.
+type Snippet struct {
+	Text, SourceURL, Title, ExternalID string
+}
+
+// Search asks /v1/search of an instance of the service for up to limit
+// passages. The deadline is the context's.
+func (c *HTTPClient) Search(ctx context.Context, baseURL, secret string, settings map[string]any, query string, limit int) ([]Snippet, error) {
+	var resp connectorapi.SearchResponse
+	req := connectorapi.SearchRequest{Settings: settings, Query: query, Limit: limit}
+	if err := c.do(ctx, http.MethodPost, baseURL+"/v1/search", secret, req, &resp); err != nil {
+		return nil, err
+	}
+	out := make([]Snippet, 0, len(resp.Snippets))
+	for _, s := range resp.Snippets {
+		snip := Snippet{Text: s.Text, SourceURL: s.SourceUrl}
+		if s.Title != nil {
+			snip.Title = *s.Title
+		}
+		if s.ExternalId != nil {
+			snip.ExternalID = *s.ExternalId
+		}
+		out = append(out, snip)
+	}
+	return out, nil
+}

@@ -114,8 +114,8 @@ func TestSearchConnectorsValidates(t *testing.T) {
 	}
 }
 
-func TestSearchConnectorsReportsAMissingRuntimeAsUnavailable(t *testing.T) {
-	for _, err := range []error{connectors.ErrUnavailable, connectors.ErrTimeout} {
+func TestSearchConnectorsReportsAnUnreadableRegistryAsUnavailable(t *testing.T) {
+	for _, err := range []error{connectors.ErrUnavailable} {
 		_, got := searchServer(&fakeSearcher{err: err}).SearchConnectors(as(t, alice), &ingestionv1.SearchConnectorsRequest{Query: "q"})
 		if status.Code(got) != codes.Unavailable {
 			t.Errorf("%v: code = %v, want Unavailable", err, status.Code(got))

@@ -169,7 +169,6 @@ From `Settings` in [modules/ingestion/worker/src/knowcel_ingestion_worker/config
 | `KNOWCEL_OCR_LANGUAGES` | `eng` | Languages Tesseract reads, as its codes joined with "+" ("eng+deu"). Each needs its tesseract-ocr-<code> package. |
 | `KNOWCEL_INGESTION_ADDR` | `localhost:9002` | The ingestion module (host:port); connectors upload through it. |
 | `KNOWCEL_IAM_ADDR` | `localhost:9006` | The iam module (host:port); connectors check that their owner is a platform admin. |
-| `KNOWCEL_CONNECTORS_FILE` | empty | YAML file listing the connectors to run (see knowcel_ingestion_worker/connectors/spec.py); none run while it is empty. |
 | `KNOWCEL_CONNECTORS_UPLOAD_ENDPOINT` | empty | Where the worker reaches the file storage that presigned upload URLs name (host:port), when that name only resolves outside the stack (the default KNOWCEL_S3_PUBLIC_ENDPOINT is localhost:8333). Empty uploads to the URL as given. |
 | `KNOWCEL_CHUNK_TOKENIZER` | `nomic-embed-text` | Chunks are measured in tokens of the embedding model's tokenizer: a name bundled in knowcel_ingestion_worker/vocab (nomic-embed-text) or a path to a Hugging Face tokenizer.json. Change it together with KNOWCEL_EMBEDDING_MODEL on the llm service. |
 | `KNOWCEL_CHUNK_TOKENS` | `256` | Size of a chunk in tokens; it must fit KNOWCEL_EMBEDDING_MAX_TOKENS. |
@@ -258,5 +257,4 @@ Substituted by Docker Compose into the compose files: host ports, the release ve
 | `KNOWCEL_PROMETHEUS_PORT` | `9090` | Host port of the Prometheus UI (observability profile). | `deploy/infra.compose.yaml` |
 | `KNOWCEL_SHOWCASE_ENGINEERING_PORT` | `8091` | Host ports of the mock engineering and logistics systems (`showcase` profile, examples/showcase/README.md). | `examples/showcase/compose.yaml` |
 | `KNOWCEL_SHOWCASE_LOGISTICS_PORT` | `8092` | Host ports of the mock engineering and logistics systems (`showcase` profile, examples/showcase/README.md). | `examples/showcase/compose.yaml` |
-| `KNOWCEL_CONNECTORS_CONFIG` | `./connectors.yaml` | The file listing the connectors that sync external systems into documents (docs/operations/connectors.md). Relative paths are relative to modules/ingestion; the default runs no connector. | `modules/ingestion/compose.yaml` |
 | `KNOWCEL_WATCH_DIR` | `./watch` | The folder the watched-folder connector reads, mounted read-only as /watch. Relative paths are relative to modules/ingestion. | `modules/ingestion/compose.yaml` |

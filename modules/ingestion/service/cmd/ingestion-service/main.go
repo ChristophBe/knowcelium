@@ -178,13 +178,14 @@ func run(cfg Config) error {
 	} else {
 		log.Warn("KNOWCEL_SECRETS_KEY is not set: connector services and instances with secrets are refused until it is")
 	}
-	services := registry.New(store.NewRegistry(queries), box, registry.NewHTTPClient(), net.DefaultResolver,
+	callServices := registry.NewHTTPClient()
+	services := registry.New(store.NewRegistry(queries), box, callServices, net.DefaultResolver,
 		events.NewPublisher(events.NewJetStream(js)), log)
 	srv := grpcserver.New(log)
 	ingestionv1.RegisterIngestionServiceServer(srv, server.New(service, log).
 		WithConnectors(status, callers).
 		WithRegistry(services, callers).
-		WithConnectorSearch(connectors.NewSearcher(nc, cfg.ConnectorSearchTimeout)))
+		WithConnectorSearch(connectors.NewSearcher(services, callServices, cfg.ConnectorSearchTimeout, log)))
 
 	g, ctx := errgroup.WithContext(ctx)
 	g.Go(func() error { return events.Consume(ctx, js, service, log) })

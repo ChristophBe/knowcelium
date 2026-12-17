@@ -17,7 +17,7 @@ from google.protobuf.message import Message
 from google.protobuf.timestamp_pb2 import Timestamp
 from knowcel.ingestion.v1 import events_pb2
 
-from .spec import Loaded
+from .spec import ConnectorSpec
 
 log = logging.getLogger(__name__)
 
@@ -57,8 +57,8 @@ class SyncReport:
 
 
 class Reporter(Protocol):
-    async def configured(self, loaded: Loaded, at: datetime) -> None:
-        """Announces the connectors of the connectors file, valid or not."""
+    async def configured(self, specs: list[ConnectorSpec], at: datetime) -> None:
+        """Announces the instances the runtime runs: all of them, none when it has none."""
         ...
 
     async def synced(self, report: SyncReport) -> None: ...
@@ -67,7 +67,7 @@ class Reporter(Protocol):
 class NullReporter:
     """Reports nothing, for tests and runs without an ingestion service."""
 
-    async def configured(self, loaded: Loaded, at: datetime) -> None:
+    async def configured(self, specs: list[ConnectorSpec], at: datetime) -> None:
         return None
 
     async def synced(self, report: SyncReport) -> None:
@@ -80,17 +80,15 @@ class EventReporter:
     def __init__(self, publish: Publish) -> None:
         self._publish = publish
 
-    async def configured(self, loaded: Loaded, at: datetime) -> None:
+    async def configured(self, specs: list[ConnectorSpec], at: datetime) -> None:
         event = events_pb2.ConnectorsConfigured(time=_timestamp(at))
-        for spec in loaded.specs:
+        for spec in specs:
             event.connectors.add(
                 name=spec.name,
                 kind=spec.kind,
                 enabled=spec.enabled,
                 interval_seconds=spec.interval_seconds,
             )
-        for name, error in loaded.errors.items():
-            event.connectors.add(name=name, enabled=True, error=error)
         await self._send(SUBJECT_CONFIGURED, event, f"configured:{at.isoformat()}")
 
     async def synced(self, report: SyncReport) -> None:

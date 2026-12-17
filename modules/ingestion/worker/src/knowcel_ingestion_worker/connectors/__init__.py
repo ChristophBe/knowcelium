@@ -1,25 +1,26 @@
 """Connectors: sync external systems into documents on a schedule.
 
-`sdk` is what a connector subclasses (`Connector`), `model` what it yields (`Record`), `spec` how
-connectors are configured, `runner` the sync runtime and `library` where
-synced content goes. `folder` is the first connector."""
+A connector is a service that speaks the HTTP contract of connector-api/openapi.yaml
+(docs/adr/0017-connectors-are-services.md). `remote` is the `Source` that calls one,
+`spec` how an instance of it reaches the runtime, `runner` the sync runtime, `service`
+the schedules and `library` where synced content goes. `folder` and the showcase
+connectors are classes of the connector SDK that await their move to services."""
 
 from .model import ConnectorError, Record, Snippet, Source
+from .remote import RemoteSource
 from .runner import Outcome, Runner, run_schedule
 from .sdk import Connector
-from .spec import ConnectorSpec, Loaded, load_specs, parse_specs
+from .spec import ConnectorSpec
 
 __all__ = [
     "Connector",
     "ConnectorError",
     "ConnectorSpec",
-    "Loaded",
     "Outcome",
     "Record",
+    "RemoteSource",
     "Runner",
     "Snippet",
     "Source",
-    "load_specs",
-    "parse_specs",
     "run_schedule",
 ]

@@ -14,15 +14,13 @@ broken. Import it from tests only."""
 
 import inspect
 import uuid
-from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
-from contextlib import contextmanager
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from typing import Any
 
 from pydantic import ValidationError
 
 from .library import DocumentGoneError
 from .model import ConnectorError, Record
-from .registry import KINDS, Kind
 from .runner import Outcome, Runner
 from .sdk import Connector
 from .spec import ConnectorSpec
@@ -59,16 +57,6 @@ class MemoryLibrary:
 
 
 Change = Callable[[], Awaitable[None] | None]
-
-
-@contextmanager
-def registered(connector: type[Connector[Any]], name: str) -> Iterator[None]:
-    """Makes the runtime know `connector` as kind `name` while it is used."""
-    KINDS[name] = Kind.of(connector)
-    try:
-        yield
-    finally:
-        del KINDS[name]
 
 
 async def _call(change: Change) -> None:
@@ -117,30 +105,33 @@ async def check_connector(
     spec = ConnectorSpec(name=name, kind=name, owner="tester", public=True, settings=dict(settings))
     library = MemoryLibrary()
     state = MemoryState()
-    runner = Runner(library, state)
-    with registered(connector, name):
-        instance = connector(connector.config_model.model_validate(settings))
-        try:
-            listed = [r.external_id async for r in instance.list_changes(None)]
-        except ConnectorError as err:
-            raise AssertionError(f"listing the source failed: {err}") from err
-        assert "" not in listed, "a record has an empty external id"
-        assert len(listed) == len(set(listed)), "two records share an external id"
-        first = await _sync(runner, state, spec, "first")
-        assert first.created > 0, "the first sync created no document: is the source empty?"
-        ids = library.external_ids()
+    runner = Runner(
+        library,
+        state,
+        lambda s: connector(connector.config_model.model_validate(s.settings)),
+    )
+    instance = connector(connector.config_model.model_validate(settings))
+    try:
+        listed = [r.external_id async for r in instance.list_changes(None)]
+    except ConnectorError as err:
+        raise AssertionError(f"listing the source failed: {err}") from err
+    assert "" not in listed, "a record has an empty external id"
+    assert len(listed) == len(set(listed)), "two records share an external id"
+    first = await _sync(runner, state, spec, "first")
+    assert first.created > 0, "the first sync created no document: is the source empty?"
+    ids = library.external_ids()
 
-        again = await _sync(runner, state, spec, "second")
-        assert (again.created, again.updated, again.deleted) == (0, 0, 0), (
-            f"syncing an unchanged source is not idempotent: {again}"
-        )
-        assert library.external_ids() == ids
+    again = await _sync(runner, state, spec, "second")
+    assert (again.created, again.updated, again.deleted) == (0, 0, 0), (
+        f"syncing an unchanged source is not idempotent: {again}"
+    )
+    assert library.external_ids() == ids
 
-        if remove is not None:
-            await _call(remove)
-            removed = await _sync(runner, state, spec, "third")
-            assert removed.deleted == 1, f"removing one item deleted {removed.deleted} documents"
-            assert len(library.external_ids()) == len(ids) - 1
+    if remove is not None:
+        await _call(remove)
+        removed = await _sync(runner, state, spec, "third")
+        assert removed.deleted == 1, f"removing one item deleted {removed.deleted} documents"
+        assert len(library.external_ids()) == len(ids) - 1
     return first
 
 

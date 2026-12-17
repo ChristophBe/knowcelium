@@ -3373,7 +3373,11 @@ type ManagedConnector struct {
 	// The bearer secret for the service; empty when it takes none.
 	ServiceSecret string `protobuf:"bytes,3,opt,name=service_secret,json=serviceSecret,proto3" json:"service_secret,omitempty"`
 	// The instance's settings with the secrets in them.
-	Settings      *structpb.Struct `protobuf:"bytes,4,opt,name=settings,proto3" json:"settings,omitempty"`
+	Settings *structpb.Struct `protobuf:"bytes,4,opt,name=settings,proto3" json:"settings,omitempty"`
+	// The kind of the service, as its /v1/info names it.
+	ServiceKind string `protobuf:"bytes,5,opt,name=service_kind,json=serviceKind,proto3" json:"service_kind,omitempty"`
+	// Whether the service lists every item on each sync (see /v1/info).
+	Complete      bool `protobuf:"varint,6,opt,name=complete,proto3" json:"complete,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3434,6 +3438,20 @@ func (x *ManagedConnector) GetSettings() *structpb.Struct {
 		return x.Settings
 	}
 	return nil
+}
+
+func (x *ManagedConnector) GetServiceKind() string {
+	if x != nil {
+		return x.ServiceKind
+	}
+	return ""
+}
+
+func (x *ManagedConnector) GetComplete() bool {
+	if x != nil {
+		return x.Complete
+	}
+	return false
 }
 
 var File_knowcel_ingestion_v1_ingestion_proto protoreflect.FileDescriptor
@@ -3662,13 +3680,15 @@ const file_knowcel_ingestion_v1_ingestion_proto_rawDesc = "" +
 	"\x1dListManagedConnectorsResponse\x12F\n" +
 	"\n" +
 	"connectors\x18\x01 \x03(\v2&.knowcel.ingestion.v1.ManagedConnectorR\n" +
-	"connectors\"\xd4\x01\n" +
+	"connectors\"\x93\x02\n" +
 	"\x10ManagedConnector\x12C\n" +
 	"\binstance\x18\x01 \x01(\v2'.knowcel.ingestion.v1.ConnectorInstanceR\binstance\x12\x1f\n" +
 	"\vservice_url\x18\x02 \x01(\tR\n" +
 	"serviceUrl\x12%\n" +
 	"\x0eservice_secret\x18\x03 \x01(\tR\rserviceSecret\x123\n" +
-	"\bsettings\x18\x04 \x01(\v2\x17.google.protobuf.StructR\bsettings*D\n" +
+	"\bsettings\x18\x04 \x01(\v2\x17.google.protobuf.StructR\bsettings\x12!\n" +
+	"\fservice_kind\x18\x05 \x01(\tR\vserviceKind\x12\x1a\n" +
+	"\bcomplete\x18\x06 \x01(\bR\bcomplete*D\n" +
 	"\x06Access\x12\x16\n" +
 	"\x12ACCESS_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rACCESS_PUBLIC\x10\x01\x12\x0f\n" +

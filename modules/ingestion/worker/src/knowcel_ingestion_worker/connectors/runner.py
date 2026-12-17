@@ -18,11 +18,10 @@ from typing import Any
 import grpc
 
 from .library import DocumentGoneError, Library
-from .model import ConnectorError, Record
-from .registry import KINDS
+from .model import ConnectorError, Record, Source
 from .reporting import NullReporter, Reporter, SyncReport, SyncResult
-from .spec import ConnectorSpec, describe
-from .state import State, item_key, lease_key, status_key
+from .spec import ConnectorSpec
+from .state import State, item_key, item_prefix, lease_key, status_key
 
 log = logging.getLogger(__name__)
 
@@ -45,6 +44,10 @@ class Outcome:
     first_skipped: str = ""
 
 
+# Creates the source an instance is synced from.
+SourceFactory = Callable[[ConnectorSpec], Source]
+
+
 def now() -> datetime:
     return datetime.now(UTC)
 
@@ -56,11 +59,13 @@ class Runner:
         self,
         library: Library,
         state: State,
+        sources: SourceFactory,
         clock: Callable[[], datetime] = now,
         holder: str | None = None,
         reporter: Reporter | None = None,
     ) -> None:
         self._library = library
+        self._sources = sources
         self._state = state
         self._reporter = reporter or NullReporter()
         self._clock = clock
@@ -125,23 +130,8 @@ class Runner:
             raise ConnectorError("the lease on this connector was taken by another worker")
         self._renewed = self._clock()
 
-    async def report(self, name: str, error: str) -> None:
-        """Records that a connector cannot start (its settings are invalid), so
-        that its status says why rather than only the worker's log."""
-        try:
-            status = await self._state.get(status_key(name)) or {}
-            status["last_error"] = error
-            status["last_end"] = self._clock().isoformat()
-            await self._state.put(status_key(name), status)
-        except Exception:
-            log.exception("connector %s: cannot record why it is not started", name)
-
     async def _run(self, spec: ConnectorSpec, status: dict[str, Any], started: datetime) -> Outcome:
-        kind = KINDS[spec.kind]
-        try:
-            source = kind.create(kind.config.model_validate(spec.settings))
-        except ValueError as err:  # a directory that vanished, a bad URL, ...
-            raise ConnectorError(f"settings of {spec.name}: {describe(err)}") from err
+        source = self._sources(spec)
         await self._library.ensure_admin(spec.owner)
         since = _parse(status.get("last_success_start"))
         outcome = Outcome()
@@ -160,7 +150,7 @@ class Runner:
                 log.warning("connector %s: %s failed: %s", spec.name, record.external_id, err)
         if source.complete and not outcome.failed:
             await self._sweep(spec, seen, outcome)
-        status["documents"] = len(await self._state.keys(f"{spec.name}.item."))
+        status["documents"] = len(await self._state.keys(item_prefix(spec.name)))
         if outcome.failed:
             status["last_error"] = f"{outcome.failed} items failed; first: {first_error}"
         else:
@@ -249,7 +239,7 @@ class Runner:
 
     async def _sweep(self, spec: ConnectorSpec, seen: set[str], outcome: Outcome) -> None:
         """Deletes the documents of items a complete listing no longer has."""
-        stored = await self._state.items(f"{spec.name}.item.")
+        stored = await self._state.items(item_prefix(spec.name))
         gone = {k: v for k, v in stored.items() if v.get("external_id") not in seen}
         if gone and not seen:
             # A source that suddenly lists nothing is more likely unreachable
@@ -318,17 +308,13 @@ def _brief(err: BaseException) -> str:
     return text[:_MAX_ERROR]
 
 
-async def run_schedule(runner: Runner, specs: list[ConnectorSpec], stop: asyncio.Event) -> None:
-    """Syncs every enabled connector that syncs on its own interval, the first time at
-    once, until `stop` is set."""
-
-    async def loop(spec: ConnectorSpec) -> None:
-        while not stop.is_set():
-            try:
-                await runner.sync(spec)
-            except Exception:  # the schedule outlives whatever one sync hits
-                log.exception("connector %s: sync failed", spec.name)
-            with contextlib.suppress(TimeoutError):
-                await asyncio.wait_for(stop.wait(), spec.interval_seconds)
-
-    await asyncio.gather(*(loop(s) for s in specs if s.enabled and s.sync))
+async def run_schedule(runner: Runner, spec: ConnectorSpec, stop: asyncio.Event) -> None:
+    """Syncs the connector on its own interval, the first time at once, until
+    `stop` is set."""
+    while not stop.is_set():
+        try:
+            await runner.sync(spec)
+        except Exception:  # the schedule outlives whatever one sync hits
+            log.exception("connector %s: sync failed", spec.name)
+        with contextlib.suppress(TimeoutError):
+            await asyncio.wait_for(stop.wait(), spec.interval_seconds)
