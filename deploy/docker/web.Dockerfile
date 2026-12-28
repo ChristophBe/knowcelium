@@ -6,7 +6,7 @@ WORKDIR /src
 COPY . .
 RUN pnpm install --frozen-lockfile --filter "@knowcel/web..." && pnpm --filter @knowcel/web build
 
-FROM nginx:1.29-alpine
+FROM nginx:1.31-alpine
 COPY deploy/docker/web/nginx.conf /etc/nginx/conf.d/default.conf
 RUN apk add --no-cache jq
 COPY deploy/docker/web/40-runtime-config.sh /docker-entrypoint.d/40-runtime-config.sh
